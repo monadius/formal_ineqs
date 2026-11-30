@@ -121,6 +121,8 @@ module type Fast_num_sig =
     val nat_tm_hash : term -> string *)
   end;;
 
+prioritize_num ();;
+
 (* Dependencies *)
 needs "fast_arith/options.hl";;
 needs "fast_arith/definitions.hl";;
@@ -2404,14 +2406,14 @@ let rec nmul larg rarg =
     match larg with
     | Const ("_0", _) -> INST [rarg, n_var_num] mul_0_n
     | Comb (Const (na, _), m_tm) ->
-      let i = index_of_name na in
-      if i = 0 then
-        let th = INST [rarg, t_var_num; m_tm, n_var_num] mul_d0_t in
-        TRANS th (AP_TERM d0_const (nmul m_tm rarg))
-      else
-        (match rarg with
-         | Const ("_0", _) -> INST [larg, n_var_num] mul_n_0
-         | Comb (Const (nb, _), n_tm) ->
+      (match rarg with
+       | Const ("_0", _) -> INST [larg, n_var_num] mul_n_0
+       | Comb (Const (nb, _), n_tm) ->
+         let i = index_of_name na in
+         if i = 0 then
+           let th = INST [rarg, t_var_num; m_tm, n_var_num] mul_d0_t in
+           TRANS th (AP_TERM d0_const (nmul m_tm rarg))
+         else
            let j = index_of_name nb in
            if j = 0 then
              let th = INST [larg, t_var_num; n_tm, n_var_num] mul_t_d0 in

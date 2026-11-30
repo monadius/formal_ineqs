@@ -21,6 +21,8 @@ needs "arith_options.hl";;
 
 (* Set the base of natural number arithmetic to 200 *)
 Arith_options.base := 200;;
+Arith_options.cached := false;;
+Arith_options.float_cached := true;;
 
 (* Load all verification libraries *)
 (* Note: the verification library loads Multivariate/realanalysis.ml,
@@ -332,5 +334,10 @@ let test_easy, test_medium, test_hard =
 
 
 let easy = test_easy();;
-(* let medium = test_medium();; *)
+let medium = test_medium();;
 (* let hard = test_hard();; *)
+(* Standard (cached): 560, 140, 23 (9 later) *)
+(* Standard (no cache): 917, 207, 40 *)
+(* Standard (float cache only): 632, 157, 24 *)
+(* Fast (cached): 528, 130, 22 *)
+(* Fast (float cache only): 514, 127, 22 *)

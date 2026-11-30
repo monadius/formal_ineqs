@@ -12,7 +12,8 @@
 
 (* Dependencies *)
 needs "arith_options.hl";;
-needs "arith/arith_num.hl";;
+(* needs "arith/arith_num.hl";; *)
+needs "arith/arith_num_fast.hl";;
 
 
 module Arith_cache = struct

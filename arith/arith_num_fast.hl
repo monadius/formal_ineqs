@@ -1,0 +1,305 @@
+module type Arith_num_sig =
+  sig
+    val arith_base : int
+    val num_def : thm
+    val NUM_THM : thm
+    val num_const : term
+    val const_array : term array
+    val def_array: thm array
+    val def_thm_array: thm array
+    val mk_numeral_hash : num -> term
+    val mk_numeral_array : num -> term
+    val mk_small_numeral_array : int -> term
+    val raw_dest_hash : term -> num
+    val dest_numeral_hash : term -> num
+    val NUMERAL_TO_NUM_CONV : term -> thm
+    val NUM_TO_NUMERAL_CONV : term -> thm
+   (* SUC *)
+    val raw_suc_conv_hash : term -> thm
+    val NUM_SUC_HASH_CONV : term -> thm
+   (* eq0 *)
+    val raw_eq0_hash_conv : term -> thm
+    val NUM_EQ0_HASH_CONV : term -> thm
+   (* PRE *)
+    val raw_pre_hash_conv : term -> thm
+    val NUM_PRE_HASH_CONV : term -> thm
+   (* gt0 *)
+    val raw_gt0_hash_conv : term -> thm
+    val NUM_GT0_HASH_CONV : term -> thm
+    (* eq *)
+    val raw_eq_hash_conv : term -> thm
+    val NUM_EQ_HASH_CONV : term -> thm
+    (* lt, le *)
+    val raw_lt_hash_conv : term -> thm
+    val raw_le_hash_conv : term -> thm
+    val NUM_LT_HASH_CONV : term -> thm
+    val NUM_LE_HASH_CONV : term -> thm
+    (* add *)
+    val raw_add_conv_hash : term -> thm
+    val NUM_ADD_HASH_CONV : term -> thm
+    (* sub *)
+    val raw_sub_hash_conv : term -> thm
+    val raw_sub_and_le_hash_conv : term -> term -> thm * thm
+    val NUM_SUB_HASH_CONV : term -> thm
+    (* mul *)
+    val raw_mul_conv_hash : term -> thm
+    val NUM_MULT_HASH_CONV : term -> thm
+    (* DIV *)
+    val raw_div_hash_conv : term -> thm
+    val NUM_DIV_HASH_CONV : term -> thm
+    (* EVEN, ODD *)
+    val raw_even_hash_conv : term -> thm
+    val raw_odd_hash_conv : term -> thm
+    val NUM_EVEN_HASH_CONV : term -> thm
+    val NUM_ODD_HASH_CONV : term -> thm
+end;;
+
+(* Dependencies *)
+needs "misc/misc_functions.hl";;
+needs "misc/misc_vars.hl";;
+needs "arith_options.hl";;
+
+needs "fast_arith/options.hl";;
+Fast_arith_options.base := !Arith_options.base;;
+needs "fast_arith/fast_num.hl";;
+
+module Arith_num : Arith_num_sig = struct
+
+include Fast_num;;
+
+open Misc_functions;;
+open Misc_vars;;
+open Fast_arith_definitions;;
+
+(* Definitions *)
+let fnum_type = `:num->num` and
+    numeral_const = standardize_tm `NUMERAL`;;
+
+let num_name = "NUM"^(string_of_int arith_base);;
+let num_def = standardize (new_basic_definition (mk_eq(mk_var(num_name, fnum_type), numeral_const)));;
+let num_const = standardize_tm (mk_const(num_name, []));;
+let num_def_sym = standardize (SYM num_def);;
+
+(* |- NUM n = n *)
+let NUM_THM = (standardize o prove)
+  (mk_eq(mk_comb(num_const, n_var_num), n_var_num),
+   REWRITE_TAC[num_def; NUMERAL]);;
+
+let SYM_NUM_THM = standardize (SYM NUM_THM);;
+
+let mk_numeral_hash n = mk_comb (num_const, mk_nat n);;
+let mk_numeral_array n = mk_comb (num_const, mk_nat n);;
+let mk_small_numeral_array n = mk_comb (num_const, mk_small_nat n);;
+let raw_dest_hash = dest_nat;;
+let dest_numeral_hash tm = raw_dest_hash (rand tm);;
+
+(* NUMERAL_TO_NUM_CONV and NUM_TO_NUMERAL_CONV *)
+let NUMERAL_TO_NUM_CONV tm =
+  match tm with
+  | Comb (Const ("NUMERAL", _), _) ->
+    let th0 = TO_NAT_CONV tm in
+    let n_tm = rand (concl th0) in
+    TRANS th0 (INST [n_tm, n_var_num] SYM_NUM_THM)
+  | _ -> failwith "NUMERAL_TO_NUM_CONV";;
+
+let NUM_TO_NUMERAL_CONV tm =
+  let ltm, rtm = dest_comb tm in
+  if (fst o dest_const) ltm <> num_name then
+    failwith "NUM_TO_NUMERAL_CONV"
+  else
+    let num_th = INST [rtm, n_var_num] NUM_THM in
+    TRANS num_th (FROM_NAT_CONV rtm);;
+
+(* SUC *)
+let SUC_NUM = (standardize o prove)
+  (mk_eq (mk_comb (suc_op_num, mk_comb (num_const, n_var_num)),
+          mk_comb (num_const, mk_comb (suc_op_num, n_var_num))),
+   REWRITE_TAC[num_def; NUMERAL]);;
+
+let raw_suc_conv_hash tm = nsuc (rand tm);;
+
+let NUM_SUC_HASH_CONV tm =
+  let ntm = rand (rand tm) in
+  let th = INST [ntm, n_var_num] SUC_NUM in
+  if lhand (concl th) <> tm then failwith "NUM_SUC_HASH_CONV"
+  else TRANS th (AP_TERM num_const (nsuc ntm));;
+
+(* eq0: raw_eq0_hash_conv takes bare n and proves |- n = _0 <=> T/F;
+        NUM_EQ0_HASH_CONV takes NUM n and proves |- NUM n = _0 <=> T/F *)
+let EQ_0_NUM = (standardize o prove)
+  (mk_eq (mk_eq (mk_comb (num_const, n_var_num), `_0`), `n = _0`),
+   REWRITE_TAC[num_def; NUMERAL]);;
+
+let raw_eq0_hash_conv rtm = fst (neq rtm zero_const);;
+
+let NUM_EQ0_HASH_CONV rtm =
+  let n_tm = rand rtm in
+  TRANS (INST [n_tm, n_var_num] EQ_0_NUM) (raw_eq0_hash_conv n_tm);;
+
+(* PRE *)
+let PRE_NUM = (standardize o prove)
+  (mk_eq (mk_comb (pre_op_num, mk_comb (num_const, n_var_num)),
+          mk_comb (num_const, mk_comb (pre_op_num, n_var_num))),
+   REWRITE_TAC[num_def; NUMERAL]);;
+
+let raw_pre_hash_conv tm = npre (rand tm);;
+
+let NUM_PRE_HASH_CONV tm =
+  let ntm = rand (rand tm) in
+  let th = INST [ntm, n_var_num] PRE_NUM in
+  if lhand (concl th) <> tm then failwith "NUM_PRE_HASH_CONV"
+  else TRANS th (AP_TERM num_const (npre ntm));;
+
+(* gt0: raw_gt0_hash_conv takes bare n and proves |- _0 < n <=> T/F;
+        NUM_GT0_HASH_CONV takes NUM n and proves |- NUM _0 < NUM n <=> T/F *)
+let GT0_NUM = (standardize o REWRITE_RULE[GSYM num_def] o prove)
+  (`0 < NUMERAL n <=> _0 < n`, REWRITE_TAC[NUMERAL]);;
+
+let raw_gt0_hash_conv rtm = fst (nlt zero_const rtm);;
+
+let NUM_GT0_HASH_CONV rtm =
+  let n_tm = rand rtm in
+  TRANS (INST [n_tm, n_var_num] GT0_NUM) (raw_gt0_hash_conv n_tm);;
+
+(* eq *)
+let EQ_NUM = (standardize o REWRITE_RULE[SYM num_def] o prove)
+  (`NUMERAL m = NUMERAL n <=> m = n`, REWRITE_TAC[NUMERAL]);;
+
+let raw_eq_hash_conv tm =
+  let ltm, rtm = dest_comb tm in
+  fst (neq (rand ltm) rtm);;
+
+let NUM_EQ_HASH_CONV tm =
+  let atm, rtm = dest_comb tm in
+  let m_tm = rand (rand atm) and n_tm = rand rtm in
+  TRANS (INST [m_tm, m_var_num; n_tm, n_var_num] EQ_NUM) (fst (neq m_tm n_tm));;
+
+(* lt, le *)
+let LT_NUM = (standardize o REWRITE_RULE[SYM num_def] o prove)
+  (`NUMERAL m < NUMERAL n <=> m < n`, REWRITE_TAC[NUMERAL]);;
+
+let LE_NUM = (standardize o REWRITE_RULE[SYM num_def] o prove)
+  (`NUMERAL m <= NUMERAL n <=> m <= n`, REWRITE_TAC[NUMERAL]);;
+
+let raw_lt_hash_conv tm =
+  let ltm, rtm = dest_comb tm in
+  fst (nlt (rand ltm) rtm);;
+
+let raw_le_hash_conv tm =
+  let ltm, rtm = dest_comb tm in
+  fst (nle (rand ltm) rtm);;
+
+let NUM_LT_HASH_CONV tm =
+  let atm, rtm = dest_comb tm in
+  let m_tm = rand (rand atm) and n_tm = rand rtm in
+  TRANS (INST [m_tm, m_var_num; n_tm, n_var_num] LT_NUM) (fst (nlt m_tm n_tm));;
+
+let NUM_LE_HASH_CONV tm =
+  let atm, rtm = dest_comb tm in
+  let m_tm = rand (rand atm) and n_tm = rand rtm in
+  TRANS (INST [m_tm, m_var_num; n_tm, n_var_num] LE_NUM) (fst (nle m_tm n_tm));;
+
+(* add *)
+let ADD_NUM = (standardize o REWRITE_RULE[GSYM num_def] o prove)
+  (`NUMERAL m + NUMERAL n = NUMERAL (m + n)`, REWRITE_TAC[NUMERAL]);;
+
+let raw_add_conv_hash tm =
+  let ltm, rtm = dest_comb tm in
+  nadd (rand ltm) rtm;;
+
+let NUM_ADD_HASH_CONV tm =
+  let atm, rtm = dest_comb tm in
+  let m_tm = rand (rand atm) and n_tm = rand rtm in
+  TRANS (INST [m_tm, m_var_num; n_tm, n_var_num] ADD_NUM)
+        (AP_TERM num_const (nadd m_tm n_tm));;
+
+(* sub *)
+let SUB_NUM = (standardize o prove)
+  (mk_eq (mk_binop sub_op_num (mk_comb (num_const, m_var_num)) (mk_comb (num_const, n_var_num)),
+          mk_comb (num_const, mk_binop sub_op_num m_var_num n_var_num)),
+   REWRITE_TAC[num_def; NUMERAL]);;
+
+let raw_sub_hash_conv tm =
+  let ltm, rtm = dest_comb tm in
+  nsub (rand ltm) rtm;;
+
+let raw_sub_and_le_hash_conv tm1 tm2 =
+  let th_sub, th_le, _ = nsub_le tm1 tm2 in
+  th_sub, th_le;;
+
+let NUM_SUB_HASH_CONV tm =
+  let atm, rtm = dest_comb tm in
+  let m_tm = rand (rand atm) and n_tm = rand rtm in
+  TRANS (INST [m_tm, m_var_num; n_tm, n_var_num] SUB_NUM)
+        (AP_TERM num_const (nsub m_tm n_tm));;
+
+(* mul *)
+let MUL_NUM = (standardize o prove)
+  (mk_eq (mk_binop mul_op_num (mk_comb (num_const, m_var_num)) (mk_comb (num_const, n_var_num)),
+          mk_comb (num_const, mk_binop mul_op_num m_var_num n_var_num)),
+   REWRITE_TAC[num_def; NUMERAL]);;
+
+let raw_mul_conv_hash tm =
+  let ltm, rtm = dest_comb tm in
+  nmul (rand ltm) rtm;;
+
+let NUM_MULT_HASH_CONV tm =
+  let ltm, rtm = dest_comb tm in
+  let larg, rarg = rand (rand ltm), rand rtm in
+  let th0 = INST [larg, m_var_num; rarg, n_var_num] MUL_NUM in
+  if lhand (concl th0) <> tm then failwith "NUM_MULT_HASH_CONV"
+  else TRANS th0 (AP_TERM num_const (nmul larg rarg));;
+
+(* DIV *)
+let DIV_NUM = (standardize o prove)
+  (mk_eq (mk_binop div_op_num (mk_comb (num_const, m_var_num)) (mk_comb (num_const, n_var_num)),
+          mk_comb (num_const, mk_binop div_op_num m_var_num n_var_num)),
+   REWRITE_TAC[num_def; NUMERAL]);;
+
+let raw_div_hash_conv tm =
+  let ltm, rtm = dest_comb tm in
+  ndiv (rand ltm) rtm;;
+
+let NUM_DIV_HASH_CONV tm =
+  let ltm, rtm = dest_comb tm in
+  let larg, rarg = rand (rand ltm), rand rtm in
+  let th0 = INST [larg, m_var_num; rarg, n_var_num] DIV_NUM in
+  if lhand (concl th0) <> tm then failwith "NUM_DIV_HASH_CONV"
+  else TRANS th0 (AP_TERM num_const (ndiv larg rarg));;
+
+(* EVEN, ODD *)
+let EVEN_NUM = (standardize o REWRITE_RULE[GSYM num_def] o prove)
+  (`EVEN (NUMERAL n) <=> EVEN n`, REWRITE_TAC[NUMERAL]);;
+
+let ODD_NUM = (standardize o REWRITE_RULE[GSYM num_def] o prove)
+  (`ODD (NUMERAL n) <=> ODD n`, REWRITE_TAC[NUMERAL]);;
+
+let raw_even_hash_conv tm =
+  let ltm, rtm = dest_comb tm in
+  if (fst o dest_const) ltm <> "EVEN" then
+    failwith "raw_even_hash_conv: no EVEN"
+  else
+    fst (neven rtm);;
+
+let raw_odd_hash_conv tm =
+  let ltm, rtm = dest_comb tm in
+  if (fst o dest_const) ltm <> "ODD" then
+    failwith "raw_odd_hash_conv: no ODD"
+  else
+    fst (nodd rtm);;
+
+let NUM_EVEN_HASH_CONV tm =
+  let _, rtm = dest_comb tm in
+  let n_tm = rand rtm in
+  let th0 = INST [n_tm, n_var_num] EVEN_NUM in
+  if lhand (concl th0) <> tm then failwith "NUM_EVEN_HASH_CONV"
+  else TRANS th0 (fst (neven n_tm));;
+
+let NUM_ODD_HASH_CONV tm =
+  let _, rtm = dest_comb tm in
+  let n_tm = rand rtm in
+  let th0 = INST [n_tm, n_var_num] ODD_NUM in
+  if lhand (concl th0) <> tm then failwith "NUM_ODD_HASH_CONV"
+  else TRANS th0 (fst (nodd n_tm));;
+
+end;;

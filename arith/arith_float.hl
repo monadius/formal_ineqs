@@ -129,22 +129,18 @@ let b0_thm = prove(mk_eq(mk_comb(b0_const, n_var_num),
                      GEN_REWRITE_TAC (LAND_CONV o DEPTH_CONV) [BIT0] THEN
                      ARITH_TAC);;
 
-let dest_num_exp tm =
-  let ltm, e_tm = dest_comb tm in
-    rand ltm, e_tm;;
+let dest_num_exp = function
+  | Comb (Comb (_, n_tm), e_tm) -> n_tm, e_tm
+  | _ -> failwith "dest_num_exp";;
 
 let num_exp_const = `num_exp`;;
 let mk_num_exp n_tm e_tm = mk_binop num_exp_const n_tm e_tm;;
 
 (* float_num s n e -> "s", n, e *)
-let dest_float tm =
-  let ltm, e_tm = dest_comb tm in
-  let ltm, n_tm = dest_comb ltm in
-  let float_tm, s_tm = dest_comb ltm in
-    if (fst o dest_const) float_tm <> "float_num" then
-      failwith "dest_float: not float"
-    else
-      (fst o dest_const) s_tm, n_tm, e_tm;;
+let dest_float = function
+  | Comb (Comb (Comb (Const ("float_num", _), Const (s, _)), n_tm), e_tm) ->
+    s, n_tm, e_tm
+  | _ -> failwith "dest_float: not float";;
 
 (* "s", n, e -> float_num s n e *)
 let make_float =
@@ -2580,13 +2576,46 @@ let float_min_max =
 (***************)
 let float_hash tm =
   let s, n_tm, e_tm = dest_float tm in
-    s ^ (Arith_cache.num_tm_hash n_tm) ^ "e" ^ (Arith_cache.num_tm_hash e_tm);;
+  let bpd = Arith_cache.bytes_per_digit in
+  let nn = Arith_cache.num_tm_len n_tm in
+  let ne = Arith_cache.num_tm_len e_tm in
+  let b = Bytes.create (3 + (nn + ne) * bpd) in
+  Bytes.unsafe_set b 0 (if s = "T" then '\001' else '\000');
+  Arith_cache.put_u16 b 1 nn;
+  let off = Arith_cache.fill_num_bytes b 3 n_tm in
+  ignore (Arith_cache.fill_num_bytes b off e_tm);
+  Bytes.unsafe_to_string b;;
 
 let float_op_hash pp tm1 tm2 =
-  string_of_int pp ^ float_hash tm1 ^ "x" ^ float_hash tm2;;
-  
+  let s1, n1, e1 = dest_float tm1 in
+  let s2, n2, e2 = dest_float tm2 in
+  let bpd = Arith_cache.bytes_per_digit in
+  let nn1 = Arith_cache.num_tm_len n1 and ne1 = Arith_cache.num_tm_len e1 in
+  let nn2 = Arith_cache.num_tm_len n2 and ne2 = Arith_cache.num_tm_len e2 in
+  let b = Bytes.create (10 + (nn1 + ne1 + nn2 + ne2) * bpd) in
+  Arith_cache.put_u16 b 0 pp;
+  Bytes.unsafe_set b 2 (if s1 = "T" then '\001' else '\000');
+  Arith_cache.put_u16 b 3 nn1;
+  Arith_cache.put_u16 b 5 ne1;
+  Bytes.unsafe_set b 7 (if s2 = "T" then '\001' else '\000');
+  Arith_cache.put_u16 b 8 nn2;
+  let off = Arith_cache.fill_num_bytes b 10 n1 in
+  let off = Arith_cache.fill_num_bytes b off e1 in
+  let off = Arith_cache.fill_num_bytes b off n2 in
+  ignore (Arith_cache.fill_num_bytes b off e2);
+  Bytes.unsafe_to_string b;;
+
 let float_op_hash1 pp tm =
-	string_of_int pp ^ float_hash tm;;
+  let s, n_tm, e_tm = dest_float tm in
+  let bpd = Arith_cache.bytes_per_digit in
+  let nn = Arith_cache.num_tm_len n_tm and ne = Arith_cache.num_tm_len e_tm in
+  let b = Bytes.create (5 + (nn + ne) * bpd) in
+  Arith_cache.put_u16 b 0 pp;
+  Bytes.unsafe_set b 2 (if s = "T" then '\001' else '\000');
+  Arith_cache.put_u16 b 3 nn;
+  let off = Arith_cache.fill_num_bytes b 5 n_tm in
+  ignore (Arith_cache.fill_num_bytes b off e_tm);
+  Bytes.unsafe_to_string b;;
 
   
 (* le *)

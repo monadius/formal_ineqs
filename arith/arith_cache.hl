@@ -12,6 +12,7 @@
 
 (* Dependencies *)
 needs "arith_options.hl";;
+needs "misc/misc_functions.hl";;
 (* needs "arith/arith_num.hl";; *)
 needs "arith/arith_num_fast.hl";;
 
@@ -95,25 +96,86 @@ let print_stat () =
     print_string (suc_pre_str ^ cmp0_str ^ lt_str ^ even_odd_str ^
 		    le_str ^ add_str ^ sub_str ^ sub_le_str ^ mul_str ^ div_str);;
 
-	
-(* Note: the standard Hashtbl.hash function works very purely on terms *)
-let rec num_tm_hash tm =
-  if is_comb tm then
-    let b_tm, n_tm = dest_comb tm in
-    let str = (fst o dest_const) b_tm in
-      str ^ num_tm_hash n_tm
+(* Note: the standard Hashtbl.hash function works very poorly on terms.
+   Pack each base digit into 1 byte (base <= 256), 2 bytes (base <= 65536),
+   or 4 bytes, with explicit 16-bit length prefixes for multi-term keys so
+   every hash string is compact and 100% injective (collision-free). *)
+let bytes_per_digit =
+  if Arith_num.arith_base <= 256 then 1
+  else if Arith_num.arith_base <= 65536 then 2
+  else 4;;
+
+let digit_index s =
+  let len = String.length s in
+  if len = 2 then
+    Char.code (String.unsafe_get s 1) - 48
+  else if len = 3 then
+    (Char.code (String.unsafe_get s 1) - 48) * 10 +
+    (Char.code (String.unsafe_get s 2) - 48)
+  else if len = 4 then
+    (Char.code (String.unsafe_get s 1) - 48) * 100 +
+    (Char.code (String.unsafe_get s 2) - 48) * 10 +
+    (Char.code (String.unsafe_get s 3) - 48)
   else
-    "";;
+    int_of_string (String.sub s 1 (len - 1));;
 
-let op_tm_hash tm =
-  let lhs, tm2 = dest_comb tm in
-  let tm1 = rand lhs in
-    num_tm_hash tm1 ^ "x" ^ num_tm_hash tm2;;
+let num_tm_len tm =
+  let rec loop acc = function
+    | Comb (_, n_tm) -> loop (acc + 1) n_tm
+    | _ -> acc in
+  loop 0 tm;;
 
+let put_u16 b off v =
+  Bytes.unsafe_set b off (Char.unsafe_chr (v land 0xff));
+  Bytes.unsafe_set b (off + 1) (Char.unsafe_chr ((v lsr 8) land 0xff));;
+
+let fill_num_bytes =
+  if bytes_per_digit = 1 then
+    let rec fill b i = function
+      | Comb (Const (name, _), n_tm) ->
+        Bytes.unsafe_set b i (Char.unsafe_chr (digit_index name));
+        fill b (i + 1) n_tm
+      | _ -> i in
+    fill
+  else if bytes_per_digit = 2 then
+    let rec fill b i = function
+      | Comb (Const (name, _), n_tm) ->
+        let d = digit_index name in
+        Bytes.unsafe_set b i (Char.unsafe_chr (d land 0xff));
+        Bytes.unsafe_set b (i + 1) (Char.unsafe_chr ((d lsr 8) land 0xff));
+        fill b (i + 2) n_tm
+      | _ -> i in
+    fill
+  else
+    let rec fill b i = function
+      | Comb (Const (name, _), n_tm) ->
+        let d = digit_index name in
+        Bytes.unsafe_set b i (Char.unsafe_chr (d land 0xff));
+        Bytes.unsafe_set b (i + 1) (Char.unsafe_chr ((d lsr 8) land 0xff));
+        Bytes.unsafe_set b (i + 2) (Char.unsafe_chr ((d lsr 16) land 0xff));
+        Bytes.unsafe_set b (i + 3) (Char.unsafe_chr ((d lsr 24) land 0xff));
+        fill b (i + 4) n_tm
+      | _ -> i in
+    fill;;
+
+let num_tm_hash tm =
+  let n = num_tm_len tm in
+  let b = Bytes.create (n * bytes_per_digit) in
+  ignore (fill_num_bytes b 0 tm);
+  Bytes.unsafe_to_string b;;
 
 let tm1_tm2_hash tm1 tm2 =
-  num_tm_hash tm1 ^ "x" ^ num_tm_hash tm2;;
+  let n1 = num_tm_len tm1 and n2 = num_tm_len tm2 in
+  let b = Bytes.create (2 + (n1 + n2) * bytes_per_digit) in
+  put_u16 b 0 n1;
+  let off = fill_num_bytes b 2 tm1 in
+  ignore (fill_num_bytes b off tm2);
+  Bytes.unsafe_to_string b;;
 
+let op_tm_hash tm =
+  match tm with
+  | Comb (Comb (_, lhs), rhs) -> tm1_tm2_hash lhs rhs
+  | _ -> Misc_functions.error "op_tm_hash" [tm] [];;
 
 (* SUC *)
 let raw_suc_conv_hash tm = 

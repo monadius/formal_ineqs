@@ -21,7 +21,7 @@ needs "arith_options.hl";;
 
 (* Set the base of natural number arithmetic to 200 *)
 Arith_options.base := 200;;
-Arith_options.cached := false;;
+Arith_options.cached := true;;
 Arith_options.float_cached := true;;
 
 (* Load all verification libraries *)
@@ -341,3 +341,5 @@ let medium = test_medium();;
 (* Standard (float cache only): 632, 157, 24 *)
 (* Fast (cached): 528, 130, 22 *)
 (* Fast (float cache only): 514, 127, 22 *)
+(* Fast (cached): 547, 135, 22 *)
+(* Fast (cached, new hash functions): 521, 129, 22 *)

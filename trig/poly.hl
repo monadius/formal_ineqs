@@ -76,8 +76,8 @@ let poly_f_odd_append = prove(`!x b a. poly_f_odd (APPEND a b) x
      REWRITE_TAC[poly_f_even_append] THEN
      REAL_ARITH_TAC);;
 
-let poly_f_empty_interval = prove(`!x. interval_arith (poly_f [] x) (&0, &0)`,
-				  REWRITE_TAC[interval_arith; poly_f_empty; REAL_LE_REFL]);;
+let poly_f_empty_interval = prove(`!x. IA (poly_f [] x) (&0, &0)`,
+				  REWRITE_TAC[IA; poly_f_empty; REAL_LE_REFL]);;
 
 let poly_f_sing = prove(`!c x. poly_f [c] x = c`,
    REWRITE_TAC[poly_f; ITLIST; REAL_MUL_RZERO; REAL_ADD_RID]);;
@@ -90,21 +90,21 @@ let poly_f_odd_sing = prove(`!c x. poly_f_odd [c] x = c * x`,
 
 (* bounds *)
 
-let poly_f_empty_high_pos = prove(`!x. interval_arith (poly_f [] x) (real_zero, &0)`, 
-			      REWRITE_TAC[real_zero; interval_arith; poly_f_empty; REAL_LE_REFL]);;
+let poly_f_empty_high_pos = prove(`!x. IA (poly_f [] x) (real_zero, &0)`, 
+			      REWRITE_TAC[real_zero; IA; poly_f_empty; REAL_LE_REFL]);;
 
-let poly_f_sing_high_pos = prove(`!c x bounds. interval_arith c bounds
-				 ==> interval_arith (poly_f [c] x) bounds`,
+let poly_f_sing_high_pos = prove(`!c x bounds. IA c bounds
+				 ==> IA (poly_f [c] x) bounds`,
 				 SIMP_TAC[poly_f_sing]);;
 
 let poly_f_cons_high_pos_pos = prove(`!x h t a b c m r.  
-				       interval_arith (poly_f t x) (real_zero, a) /\
-				       interval_arith h (real_zero, b) /\
-				       interval_arith x (real_zero, c) /\
+				       IA (poly_f t x) (real_zero, a) /\
+				       IA h (real_zero, b) /\
+				       IA x (real_zero, c) /\
 				       c * a <= m /\
 				       b + m <= r
-				       ==> interval_arith (poly_f (CONS h t) x) (real_zero, r)`,
-   REWRITE_TAC[poly_f_cons; interval_arith; real_zero] THEN REPEAT STRIP_TAC THENL [
+				       ==> IA (poly_f (CONS h t) x) (real_zero, r)`,
+   REWRITE_TAC[poly_f_cons; IA; real_zero] THEN REPEAT STRIP_TAC THENL [
      MATCH_MP_TAC REAL_LE_ADD THEN ASM_REWRITE_TAC[] THEN
        MATCH_MP_TAC REAL_LE_MUL THEN ASM_REWRITE_TAC[];
      ALL_TAC
@@ -114,22 +114,22 @@ let poly_f_cons_high_pos_pos = prove(`!x h t a b c m r.
      MATCH_MP_TAC REAL_LE_TRANS THEN EXISTS_TAC `c * a:real` THEN ASM_REWRITE_TAC[] THEN
      MATCH_MP_TAC REAL_LE_MUL2 THEN ASM_REWRITE_TAC[]);;
 
-let poly_f_empty_low_pos = prove(`!x. interval_arith (&0) (real_zero, poly_f [] x)`, 
-			      REWRITE_TAC[real_zero; interval_arith; poly_f_empty; REAL_LE_REFL]);;
+let poly_f_empty_low_pos = prove(`!x. IA (&0) (real_zero, poly_f [] x)`, 
+			      REWRITE_TAC[real_zero; IA; poly_f_empty; REAL_LE_REFL]);;
 
-let poly_f_sing_low_pos = prove(`!c b x. interval_arith b (real_zero, c)
-				==> interval_arith b (real_zero, poly_f [c] x)`,
+let poly_f_sing_low_pos = prove(`!c b x. IA b (real_zero, c)
+				==> IA b (real_zero, poly_f [c] x)`,
 				SIMP_TAC[poly_f_sing]);;
 
 let poly_f_cons_low_pos_pos = prove(`!x h t a b c m r.  
-				      interval_arith a (real_zero, poly_f t x) /\
-				      interval_arith b (real_zero, h) /\
-				      interval_arith c (real_zero, x) /\
+				      IA a (real_zero, poly_f t x) /\
+				      IA b (real_zero, h) /\
+				      IA c (real_zero, x) /\
 				      m <= c * a /\
 				      r <= b + m /\
 				      real_zero <= r
-				       ==> interval_arith r (real_zero, poly_f (CONS h t) x)`,
-   REWRITE_TAC[poly_f_cons; interval_arith; real_zero] THEN 
+				       ==> IA r (real_zero, poly_f (CONS h t) x)`,
+   REWRITE_TAC[poly_f_cons; IA; real_zero] THEN 
      REPEAT STRIP_TAC THEN ASM_REWRITE_TAC[] THEN
      MATCH_MP_TAC REAL_LE_TRANS THEN EXISTS_TAC `b + m:real` THEN ASM_REWRITE_TAC[] THEN
      MATCH_MP_TAC REAL_LE_ADD2 THEN ASM_REWRITE_TAC[] THEN

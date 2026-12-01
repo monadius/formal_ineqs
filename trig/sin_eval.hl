@@ -43,22 +43,22 @@ let th_rule = UNDISCH_ALL o PURE_REWRITE_RULE[GSYM IMP_IMP];;
 let cos_pi2_eq_sin = prove(`cos (x - pi / &2) = sin x`,
    REWRITE_TAC[SIN_COS; REAL_ARITH `pi / &2 - x = --(x - pi / &2)`; COS_NEG]);;
 
-let sin_reduce_th = (th_rule o prove)(`interval_arith (cos (x - pi / &2)) (low, high)
-				      ==> interval_arith (sin x) (low, high)`,
+let sin_reduce_th = (th_rule o prove)(`IA (cos (x - pi / &2)) (low, high)
+				      ==> IA (sin x) (low, high)`,
 				      REWRITE_TAC[cos_pi2_eq_sin]);;
 
-let translate_interval_const = (th_rule o prove)(`interval_arith x (a, b) /\
-						   interval_arith c (lo, hi) /\
+let translate_interval_const = (th_rule o prove)(`IA x (a, b) /\
+						   IA c (lo, hi) /\
 						   a1 <= a - hi /\ b - lo <= b1
-						   ==> interval_arith (x - c) (a1, b1)`,
-					   REWRITE_TAC[interval_arith] THEN REAL_ARITH_TAC);;
+						   ==> IA (x - c) (a1, b1)`,
+					   REWRITE_TAC[IA] THEN REAL_ARITH_TAC);;
 
 
-(* Transforms |- interval_arith x (a,b) into |- interval_arith (x - pi / &2) (a1, b1) *)
+(* Transforms |- IA x (a,b) into |- IA (x - pi / &2) (a1, b1) *)
 let translate_pi2 =
   let c_tm = `pi / &2` in
     fun pp x_th ->
-      let x_tm, bounds = dest_interval_arith (concl x_th) in
+      let x_tm, bounds = dest_IA (concl x_th) in
       let ltm, b_tm = dest_comb bounds in
       let a_tm = rand ltm in
       let pi2_th = pi2_approx_array.(pp) in
@@ -76,7 +76,7 @@ let translate_pi2 =
 	itlist MY_PROVE_HYP [pi2_th; x_th; a_sub_hi; b_sub_lo] th0;;
 
 let float_interval_sin pp x_th =
-  let x_tm, _ = dest_interval_arith (concl x_th) in
+  let x_tm, _ = dest_IA (concl x_th) in
   let x_pi2_th = translate_pi2 pp x_th in
   let cos_x_pi2 = float_interval_cos pp x_pi2_th in
   let bounds = rand (concl cos_x_pi2) in

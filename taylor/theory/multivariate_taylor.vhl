@@ -38,8 +38,8 @@ module Multivariate_taylor.
 
 "let m_lin_approx = new_definition `m_lin_approx (f:real^N->real) x f_bounds df_bounds_list <=> 
 	(lift o f) differentiable at x /\
-	interval_arith (f x) f_bounds /\
-	all_n 1 df_bounds_list (\i int. interval_arith (partial i f x) int)`".
+	IA (f x) f_bounds /\
+	all_n 1 df_bounds_list (\i int. IA (partial i f x) int)`".
 
 
 
@@ -741,17 +741,17 @@ Section Taylor.
 
 
 Lemma real_taylor2_bound f dd_bound: `nth_diff_strong_int 2 (&0, &1) f ==>
-	(!t. interval_arith t (&0, &1) ==> abs (nth_derivative 2 f t) <= dd_bound) ==>
+	(!t. IA t (&0, &1) ==> abs (nth_derivative 2 f t) <= dd_bound) ==>
 	abs (f (&1) - (f (&0) + derivative f (&0))) <= dd_bound / &2`.
 rewrite nth_diff_strong_int nth_diff_strong2_eq_alt => df dd.
 set R := `\i. if i = 0 then f else if i = 1 then derivative f else nth_derivative 2 f`.
 have arithH := "ARITH_RULE `0 + 1 = 1 /\ ~(1 = 0) /\ 1 + 1 = 2 /\ ~(2 = 1) /\ ~(2 = 0)`".
 move: (REAL_TAYLOR R `1` `real_interval [&0, &1]` dd_bound); "ANTS_TAC".
   rewrite IS_REALINTERVAL_INTERVAL andTb; split.
-    move => i x; rewrite IN_REAL_INTERVAL -interval_arith "ARITH_RULE `i <= 1 <=> i = 0 \/ i = 1`".
+    move => i x; rewrite IN_REAL_INTERVAL -IA "ARITH_RULE `i <= 1 <=> i = 0 \/ i = 1`".
     move => [] /df [s] d_f.
     by case => ->; rewrite -R_def /= !arithH /=; apply HAS_REAL_DERIVATIVE_ATREAL_WITHIN; rewrite d_f.
-  move => x; rewrite IN_REAL_INTERVAL -interval_arith arithH => ineq.
+  move => x; rewrite IN_REAL_INTERVAL -IA arithH => ineq.
   by move: (df ineq) => [s] d_f; rewrite -R_def /= !arithH /= dd.
 move/(_ `&0` `&1`); rewrite !IN_REAL_INTERVAL !REAL_LE_REFL REAL_LE_01 /=.
 rewrite REAL_SUB_RZERO REAL_ABS_1 !REAL_POW_ONE "ARITH_RULE `FACT (1 + 1) = 2`" !real_div !REAL_MUL_LID.
@@ -762,7 +762,7 @@ Qed.
 
 
 Lemma real_taylor1_bound f d_bound: 
-	`(!t. interval_arith t (&0, &1) ==> f real_differentiable atreal t /\ 
+	`(!t. IA t (&0, &1) ==> f real_differentiable atreal t /\ 
 			abs (derivative f t) <= d_bound) ==>
 	abs (f (&1) - f (&0)) <= d_bound`.
 move => df.
@@ -770,10 +770,10 @@ set R := `\i. if i = 0 then f else derivative f`.
 have arithH := "ARITH_RULE `0 + 1 = 1 /\ ~(1 = 0)`".
 move: (REAL_TAYLOR R `0` `real_interval [&0, &1]` d_bound); "ANTS_TAC".
   rewrite IS_REALINTERVAL_INTERVAL andTb; split.
-    move => i x; rewrite IN_REAL_INTERVAL -interval_arith leqn0.
+    move => i x; rewrite IN_REAL_INTERVAL -IA leqn0.
     move => [] /df [diff_f df_bound] ->.
     by rewrite -R_def /= !arithH /=; apply HAS_REAL_DERIVATIVE_ATREAL_WITHIN; rewrite has_derivative_alt.
-  move => x; rewrite IN_REAL_INTERVAL -interval_arith arithH => ineq.
+  move => x; rewrite IN_REAL_INTERVAL -IA arithH => ineq.
   by move: (df ineq) => [s] d_f; rewrite -R_def /= !arithH /= df.
 move/(_ `&0` `&1`); rewrite !IN_REAL_INTERVAL !REAL_LE_REFL REAL_LE_01 /=.
 rewrite SUM_SING_NUMSEG /= REAL_SUB_RZERO arithH REAL_ABS_1 !REAL_POW_ONE.
@@ -1182,7 +1182,7 @@ Qed.
 	!i. i IN 1..dimindex (:N) ==> x$i <= y$i /\ y$i <= z$i /\ max (y$i - x$i) (z$i - y$i) <= w$i`".
 
 "let m_bounded_on_int = new_definition `m_bounded_on_int (f:real^N->real) domain f_bounds <=>
-	!x. x IN interval [domain] ==> interval_arith (f x) f_bounds`".
+	!x. x IN interval [domain] ==> IA (f x) f_bounds`".
 
 "let diff2_domain = new_definition `diff2_domain domain f <=>
 	!x. x IN interval [domain] ==> diff2 f x`".
@@ -1275,13 +1275,13 @@ Lemma diff2_derivative2_bound domain y w p f dd_bound :
 	p IN interval [domain] ==>
 	diff2_domain domain f ==>
 	m_taylor_error f domain w dd_bound ==>
-	(!t. interval_arith t (&0, &1) ==> 
+	(!t. IA t (&0, &1) ==> 
 		abs (nth_derivative 2 (f o (\t. y + t % (p - y))) t) <= dd_bound)`.
 Proof.
 rewrite diff2_domain m_taylor_error => domainH p_in df boundedH t t_in.
 have pt_in : `y + t % (p - y) IN interval [domain]`.
   rewrite "VECTOR_ARITH `y + t % (p - y) = (&1 - t) % y + t % p:real^N`" IN_CONVEX_SET.
-  by rewrite (y_in_domain domainH) p_in -interval_arith t_in pair_eq CONVEX_INTERVAL.
+  by rewrite (y_in_domain domainH) p_in -IA t_in pair_eq CONVEX_INTERVAL.
 rewrite diff2_dir_derivative2 ?df //.
 rewrite o_THM /=; move: (boundedH pt_in).
 set s1 := `sum _1 _2`; set s2 := `sum _1 _2` => i1.
@@ -1300,14 +1300,14 @@ Lemma m_taylor_error_lemma domain y w p f dd_bound :
 	m_taylor_error f domain w dd_bound ==>
 	abs (f p - (f y + sum (1..dimindex (:N)) (\i. (p - y)$i * partial i f y))) <= dd_bound / &2`.
 rewrite diff2_domain; move => domainH p_in df taylor_error.
-have pt_in : `!t. interval_arith t (&0, &1) ==> y + t % (p - y) IN interval [domain]`.
+have pt_in : `!t. IA t (&0, &1) ==> y + t % (p - y) IN interval [domain]`.
   move => t t_in; rewrite "VECTOR_ARITH `y + t % (p - y) = (&1 - t) % y + t % p:real^N`" IN_CONVEX_SET.
-  by rewrite (y_in_domain domainH) p_in -interval_arith t_in pair_eq CONVEX_INTERVAL.
+  by rewrite (y_in_domain domainH) p_in -IA t_in pair_eq CONVEX_INTERVAL.
 move: (real_taylor2_bound `f o (\t. y + t % (p - y))` dd_bound).
 "ANTS_TAC"; first by rewrite nth_diff_strong_int => t t_in; rewrite diff2_dir df pt_in.
 "ANTS_TAC"; first by apply: (diff2_derivative2_bound domainH); rewrite diff2_domain.
 rewrite !o_THM /= VECTOR_MUL_LID VECTOR_MUL_LZERO VECTOR_ADD_RID "GEN_ALL VECTOR_SUB_ADD2".
-rewrite diff2_dir_derivative ?df ?pt_in ?interval_arith; first by arith.
+rewrite diff2_dir_derivative ?df ?pt_in ?IA; first by arith.
 by rewrite o_THM /= VECTOR_MUL_LZERO VECTOR_ADD_RID.
 Qed.
 
@@ -1357,12 +1357,12 @@ Lemma m_taylor_bounds domain y w f dd_bound lo hi err_bound lo_bound hi_bound :
 	`m_cell_domain domain y (w:real^N) ==>
 	diff2_domain domain f ==>
 	m_taylor_error f domain w dd_bound ==>
-	interval_arith (f y) (lo, hi) ==>
+	IA (f y) (lo, hi) ==>
 	sum(1..dimindex (:N)) (\i. w$i * abs(partial i f y)) + dd_bound / &2 <= err_bound ==>
 	lo_bound <= lo - err_bound ==>
 	hi + err_bound <= hi_bound ==>
 	m_bounded_on_int f domain (lo_bound, hi_bound)`.
-rewrite m_bounded_on_int !interval_arith => domainH df errorH [f_lo f_hi] err lo_ineq hi_ineq p p_in.
+rewrite m_bounded_on_int !IA => domainH df errorH [f_lo f_hi] err lo_ineq hi_ineq p p_in.
 move: (m_taylor_lower_bound domainH df errorH f_lo lo_bound) => ->.
   rewrite p_in andbT; apply: REAL_LE_TRANS; exists `lo - err_bound`.
   by rewrite lo_ineq andTb !real_sub REAL_LE_ADD2 REAL_LE_REFL REAL_LE_NEG2.
@@ -1378,13 +1378,13 @@ Lemma diff2_derivative_partial_bound domain y w p f i d_bound :
 	p IN interval [domain] ==>
 	diff2_domain domain f ==>
 	m_taylor_partial_error f i domain w d_bound ==>
-	(!t. interval_arith t (&0, &1) ==> 
+	(!t. IA t (&0, &1) ==> 
 		abs (derivative (partial i f o (\t. y + t % (p - y))) t) <= d_bound)`.
 Proof.
 rewrite diff2_domain m_taylor_partial_error => domainH p_in df boundedH t t_in.
 have pt_in : `y + t % (p - y) IN interval [domain]`.
   rewrite "VECTOR_ARITH `y + t % (p - y) = (&1 - t) % y + t % p:real^N`" IN_CONVEX_SET.
-  by rewrite (y_in_domain domainH) p_in -interval_arith t_in pair_eq CONVEX_INTERVAL.
+  by rewrite (y_in_domain domainH) p_in -IA t_in pair_eq CONVEX_INTERVAL.
 rewrite diff2_derivative_partial ?df //.
 apply: "REWRITE_RULE[GSYM IMP_IMP] REAL_LE_TRANS" (boundedH pt_in).
 rewrite SUM_ABS_LE FINITE_NUMSEG andTb => j j_ineq /=.
@@ -1401,9 +1401,9 @@ Lemma m_taylor_partial_error_lemma domain y w p f i dd_bound :
 	abs (partial i f p - partial i f y) <= dd_bound`.
 Proof.
 rewrite diff2_domain; move => domainH p_in df partial_error.
-have pt_in : `!t. interval_arith t (&0, &1) ==> y + t % (p - y) IN interval [domain]`.
+have pt_in : `!t. IA t (&0, &1) ==> y + t % (p - y) IN interval [domain]`.
   move => t t_in; rewrite "VECTOR_ARITH `y + t % (p - y) = (&1 - t) % y + t % p:real^N`" IN_CONVEX_SET.
-  by rewrite (y_in_domain domainH) p_in -interval_arith t_in pair_eq CONVEX_INTERVAL.
+  by rewrite (y_in_domain domainH) p_in -IA t_in pair_eq CONVEX_INTERVAL.
 move: (real_taylor1_bound `partial i f o (\t. y + t % (p - y))` dd_bound).
 "ANTS_TAC".
   move => t t_in; rewrite diff2_real_diff_partial ?df ?pt_in // (diff2_derivative_partial_bound domainH) //.
@@ -1451,11 +1451,11 @@ Lemma m_taylor_partial_bounds domain y w f i dd_bound lo hi lo_bound hi_bound :
 	`m_cell_domain domain y (w:real^N) ==>
 	diff2_domain domain f ==>
 	m_taylor_partial_error f i domain w dd_bound ==>
-	interval_arith (partial i f y) (lo, hi) ==>
+	IA (partial i f y) (lo, hi) ==>
 	lo_bound <= lo - dd_bound ==>
 	hi + dd_bound <= hi_bound ==>
 	m_bounded_on_int (partial i f) domain (lo_bound, hi_bound)`.
-rewrite m_bounded_on_int !interval_arith => domainH df errorH [df_lo df_hi] lo_ineq hi_ineq p p_in.
+rewrite m_bounded_on_int !IA => domainH df errorH [df_lo df_hi] lo_ineq hi_ineq p p_in.
 move: (m_taylor_lower_partial_bound domainH df errorH df_lo lo_bound) => -> //.
 by move: (m_taylor_upper_partial_bound domainH df errorH df_hi hi_bound) => ->.
 Qed.
@@ -1650,7 +1650,7 @@ Variable bounds : `:real#real`.
 Lemma diff2_domain_inv_compose : `m_bounded_on_int f domain bounds ==>
 	interval_not_zero bounds ==> diff2_domain domain (inv o f)`.
 move: d2f; rewrite m_bounded_on_int !diff2_domain => d2f ineq n0 x x_in.
-by rewrite diff2_inv_compose d2f // andbT (interval_arith_not_zero (ineq x_in)).
+by rewrite diff2_inv_compose d2f // andbT (IA_not_zero (ineq x_in)).
 Qed.
 
 (* sqrt *)
@@ -1658,7 +1658,7 @@ Lemma diff2_domain_sqrt_compose : `m_bounded_on_int f domain bounds ==>
 	interval_pos bounds ==> diff2_domain domain (sqrt o f)`.
 Proof.
 move: d2f; rewrite m_bounded_on_int !diff2_domain => d2f ineq n0 x x_in.
-by rewrite diff2_sqrt_compose d2f // andbT (interval_arith_pos (ineq x_in)).
+by rewrite diff2_sqrt_compose d2f // andbT (IA_pos (ineq x_in)).
 Qed.
 
 (* abs *)
@@ -1666,14 +1666,14 @@ Lemma diff2_domain_abs_pos_compose : `m_bounded_on_int f domain bounds ==>
 	interval_pos bounds ==> diff2_domain domain (abs o f)`.
 Proof.
 move: d2f; rewrite m_bounded_on_int !diff2_domain => d2f ineq n0 x x_in.
-by rewrite diff2_abs_pos_compose d2f // andbT (interval_arith_pos (ineq x_in)).
+by rewrite diff2_abs_pos_compose d2f // andbT (IA_pos (ineq x_in)).
 Qed.
 
 Lemma diff2_domain_abs_neg_compose : `m_bounded_on_int f domain bounds ==>
 	interval_neg bounds ==> diff2_domain domain (abs o f)`.
 Proof.
 move: d2f; rewrite m_bounded_on_int !diff2_domain => d2f ineq n0 x x_in.
-by rewrite diff2_abs_neg_compose d2f // andbT (interval_arith_neg (ineq x_in)).
+by rewrite diff2_abs_neg_compose d2f // andbT (IA_neg (ineq x_in)).
 Qed.
 
 (* pow *)
@@ -1701,7 +1701,7 @@ Lemma diff2_domain_log_compose : `m_bounded_on_int f domain bounds ==>
 	interval_pos bounds ==> diff2_domain domain (log o f)`.
 Proof.
 move: d2f; rewrite m_bounded_on_int !diff2_domain => d2f ineq n0 x x_in.
-by rewrite diff2_log_compose d2f // andbT (interval_arith_pos (ineq x_in)).
+by rewrite diff2_log_compose d2f // andbT (IA_pos (ineq x_in)).
 Qed.
 
 (* acs *)
@@ -1709,7 +1709,7 @@ Lemma diff2_domain_acs_compose : `m_bounded_on_int f domain bounds ==>
 	iabs bounds < &1 ==> diff2_domain domain (acs o f)`.
 Proof.
 move: d2f; rewrite m_bounded_on_int !diff2_domain => d2f ineq n0 x x_in.
-by rewrite diff2_acs_compose d2f // andbT (interval_arith_abs (ineq x_in)).
+by rewrite diff2_acs_compose d2f // andbT (IA_abs (ineq x_in)).
 Qed.
 
 (* asn *)
@@ -1717,7 +1717,7 @@ Lemma diff2_domain_asn_compose : `m_bounded_on_int f domain bounds ==>
 	iabs bounds < &1 ==> diff2_domain domain (asn o f)`.
 Proof.
 move: d2f; rewrite m_bounded_on_int !diff2_domain => d2f ineq n0 x x_in.
-by rewrite diff2_asn_compose d2f // andbT (interval_arith_abs (ineq x_in)).
+by rewrite diff2_asn_compose d2f // andbT (IA_abs (ineq x_in)).
 Qed.
 
 (* matan *)
@@ -1725,7 +1725,7 @@ Lemma diff2_domain_matan_compose : `m_bounded_on_int f domain bounds ==>
 	interval_gt (-- &1) bounds ==> diff2_domain domain (matan o f)`.
 Proof.
 move: d2f; rewrite m_bounded_on_int !diff2_domain => d2f ineq n0 x x_in.
-by rewrite diff2_matan_compose d2f // andbT (interval_arith_gt (ineq x_in)).
+by rewrite diff2_matan_compose d2f // andbT (IA_gt (ineq x_in)).
 Qed.
 
 
@@ -2245,7 +2245,7 @@ Lemma diff2c_domain_inv_compose : `m_bounded_on_int f domain bounds ==>
 	interval_not_zero bounds ==> diff2c_domain domain (inv o f)`.
 Proof.
 move: d2f; rewrite m_bounded_on_int !diff2c_domain => d2f ineq n0 x x_in.
-by rewrite diff2c_inv_compose d2f // andbT (interval_arith_not_zero (ineq x_in)).
+by rewrite diff2c_inv_compose d2f // andbT (IA_not_zero (ineq x_in)).
 Qed.
 
 (* sqrt *)
@@ -2253,7 +2253,7 @@ Lemma diff2c_domain_sqrt_compose : `m_bounded_on_int f domain bounds ==>
 	interval_pos bounds ==> diff2c_domain domain (sqrt o f)`.
 Proof.
 move: d2f; rewrite m_bounded_on_int !diff2c_domain => d2f ineq n0 x x_in.
-by rewrite diff2c_sqrt_compose d2f // andbT (interval_arith_pos (ineq x_in)).
+by rewrite diff2c_sqrt_compose d2f // andbT (IA_pos (ineq x_in)).
 Qed.
 
 (* abs *)
@@ -2261,14 +2261,14 @@ Lemma diff2c_domain_abs_pos_compose : `m_bounded_on_int f domain bounds ==>
 	interval_pos bounds ==> diff2c_domain domain (abs o f)`.
 Proof.
 move: d2f; rewrite m_bounded_on_int !diff2c_domain => d2f ineq n0 x x_in.
-by rewrite diff2c_abs_pos_compose d2f // andbT (interval_arith_pos (ineq x_in)).
+by rewrite diff2c_abs_pos_compose d2f // andbT (IA_pos (ineq x_in)).
 Qed.
 
 Lemma diff2c_domain_abs_neg_compose : `m_bounded_on_int f domain bounds ==>
 	interval_neg bounds ==> diff2c_domain domain (abs o f)`.
 Proof.
 move: d2f; rewrite m_bounded_on_int !diff2c_domain => d2f ineq n0 x x_in.
-by rewrite diff2c_abs_neg_compose d2f // andbT (interval_arith_neg (ineq x_in)).
+by rewrite diff2c_abs_neg_compose d2f // andbT (IA_neg (ineq x_in)).
 Qed.
 
 (* pow *)
@@ -2295,7 +2295,7 @@ Proof. by move: d2f; rewrite !diff2c_domain => d2f x x_in; rewrite diff2c_exp_co
 Lemma diff2c_domain_log_compose : `m_bounded_on_int f domain bounds ==>
 	interval_pos bounds ==> diff2c_domain domain (log o f)`.
 move: d2f; rewrite m_bounded_on_int !diff2c_domain => d2f ineq n0 x x_in.
-by rewrite diff2c_log_compose d2f // andbT (interval_arith_pos (ineq x_in)).
+by rewrite diff2c_log_compose d2f // andbT (IA_pos (ineq x_in)).
 Qed.
 
 (* acs *)
@@ -2303,7 +2303,7 @@ Lemma diff2c_domain_acs_compose : `m_bounded_on_int f domain bounds ==>
 	iabs bounds < &1 ==> diff2c_domain domain (acs o f)`.
 Proof.
 move: d2f; rewrite m_bounded_on_int !diff2c_domain => d2f ineq n0 x x_in.
-by rewrite diff2c_acs_compose d2f // andbT (interval_arith_abs (ineq x_in)).
+by rewrite diff2c_acs_compose d2f // andbT (IA_abs (ineq x_in)).
 Qed.
 
 (* asn *)
@@ -2311,7 +2311,7 @@ Lemma diff2c_domain_asn_compose : `m_bounded_on_int f domain bounds ==>
 	iabs bounds < &1 ==> diff2c_domain domain (asn o f)`.
 Proof.
 move: d2f; rewrite m_bounded_on_int !diff2c_domain => d2f ineq n0 x x_in.
-by rewrite diff2c_asn_compose d2f // andbT (interval_arith_abs (ineq x_in)).
+by rewrite diff2c_asn_compose d2f // andbT (IA_abs (ineq x_in)).
 Qed.
 
 (* matan *)
@@ -2319,7 +2319,7 @@ Lemma diff2c_domain_matan_compose : `m_bounded_on_int f domain bounds ==>
 	interval_gt (-- &1) bounds ==> diff2c_domain domain (matan o f)`.
 Proof.
 move: d2f; rewrite m_bounded_on_int !diff2c_domain => d2f ineq n0 x x_in.
-by rewrite diff2c_matan_compose d2f // andbT (interval_arith_gt (ineq x_in)).
+by rewrite diff2c_matan_compose d2f // andbT (IA_gt (ineq x_in)).
 Qed.
 
 (* Binary *)
@@ -2353,8 +2353,8 @@ Variable x : `:real^N`.
 
 (* neg *)
 Lemma m_lin_approx_neg : `(lift o f) differentiable at x ==>
-	interval_arith (--f x) bounds ==>
-	all_n 1 d_bounds_list (\i int. interval_arith (--partial i f x) int) ==>
+	IA (--f x) bounds ==>
+	all_n 1 d_bounds_list (\i int. IA (--partial i f x) int) ==>
 	m_lin_approx (\x. --f x) x bounds d_bounds_list`.
 move => df b db.
 rewrite m_lin_approx /= b f_lift_neg DIFFERENTIABLE_NEG ?andTb; first by rewr ETA_AX.
@@ -2363,8 +2363,8 @@ Qed.
 
 (* scale *)
 Lemma m_lin_approx_scale c : `(lift o f) differentiable at x ==>
-	interval_arith (c * f x) bounds ==>
-	all_n 1 d_bounds_list (\i int. interval_arith (c * partial i f x) int) ==>
+	IA (c * f x) bounds ==>
+	all_n 1 d_bounds_list (\i int. IA (c * partial i f x) int) ==>
 	m_lin_approx (\x. c * f x) x bounds d_bounds_list`.
 move => df bH dbH.
 rewrite m_lin_approx /= bH f_lift_scale DIFFERENTIABLE_CMUL ?andTb; first by rewr ETA_AX.
@@ -2374,8 +2374,8 @@ Qed.
 (* add *)
 Lemma m_lin_approx_add : `(lift o f) differentiable at x ==>
 	(lift o g) differentiable at x ==>
-	interval_arith (f x + g x) bounds ==>
-	all_n 1 d_bounds_list (\i int. interval_arith (partial i f x + partial i g x) int) ==>
+	IA (f x + g x) bounds ==>
+	all_n 1 d_bounds_list (\i int. IA (partial i f x + partial i g x) int) ==>
 	m_lin_approx (\x. f x + g x) x bounds d_bounds_list`.
 move => df dg bH dbH.
 rewrite m_lin_approx /= bH f_lift_add DIFFERENTIABLE_ADD ?andTb; first by rewr ETA_AX.
@@ -2385,8 +2385,8 @@ Qed.
 (* sub *)
 Lemma m_lin_approx_sub : `(lift o f) differentiable at x ==>
 	(lift o g) differentiable at x ==>
-	interval_arith (f x - g x) bounds ==>
-	all_n 1 d_bounds_list (\i int. interval_arith (partial i f x - partial i g x) int) ==>
+	IA (f x - g x) bounds ==>
+	all_n 1 d_bounds_list (\i int. IA (partial i f x - partial i g x) int) ==>
 	m_lin_approx (\x. f x - g x) x bounds d_bounds_list`.
 move => df dg bH dbH.
 rewrite m_lin_approx /= bH f_lift_sub DIFFERENTIABLE_SUB ?andTb; first by rewr ETA_AX.
@@ -2396,8 +2396,8 @@ Qed.
 (* mul *)
 Lemma m_lin_approx_mul : `(lift o f) differentiable at x ==>
 	(lift o g) differentiable at x ==>
-	interval_arith (f x * g x) bounds ==>
-	all_n 1 d_bounds_list (\i int. interval_arith (partial i f x * g x + f x * partial i g x) int) ==>
+	IA (f x * g x) bounds ==>
+	all_n 1 d_bounds_list (\i int. IA (partial i f x * g x + f x * partial i g x) int) ==>
 	m_lin_approx (\x. f x * g x) x bounds d_bounds_list`.
 move => df dg bH dbH.
 rewrite m_lin_approx /= bH differentiable_mul // !andTb.
@@ -2412,7 +2412,7 @@ End M_LinApprox.
 (* m_taylor_interval *)
 "let second_bounded = new_definition `second_bounded f domain dd_bounds_list <=>
 	!x. x IN interval [domain] ==> all_n 1 dd_bounds_list
-		(\i list_i. all_n 1 list_i (\j int. interval_arith (partial2 j i f x) int))`".
+		(\i list_i. all_n 1 list_i (\j int. IA (partial2 j i f x) int))`".
 
 "let m_taylor_interval = 
 	new_definition `m_taylor_interval f domain y w f_bounds d_bounds_list dd_bounds_list <=>

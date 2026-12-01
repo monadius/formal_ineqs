@@ -111,7 +111,7 @@ prioritize_real();;
 
 let APPROX_INTERVAL' = (UNDISCH_ALL o REWRITE_RULE[GSYM IMP_IMP] o SPEC_ALL) APPROX_INTERVAL;;
 
-let interval_const = `interval_arith` and
+let interval_const = `IA` and
     num_exp_const = `num_exp`;;
 
 let b0_const = (fst o dest_comb o lhand o concl) (Arith_num.def_array.(0));;
@@ -2899,14 +2899,14 @@ let float_prove_le f1_tm f2_tm =
       false, TRUTH;;
 *)
 
-(* Compares y and an interval a <= x <= b (|- interval_arith x (a, b)). *)
+(* Compares y and an interval a <= x <= b (|- IA x (a, b)). *)
 (* Returns (true, |- y <= x) if y <= a.                                 *)     
 (* Returns (false, |- y <= a <=> F) if y > a.                           *)
 let float_prove_le_interval =
-  let le_interval = (UNDISCH_ALL o prove)(`interval_arith x (a,b) ==> (y <= a <=> T) ==> y <= x`,
-					  REWRITE_TAC[interval_arith] THEN REAL_ARITH_TAC) in
+  let le_interval = (UNDISCH_ALL o prove)(`IA x (a,b) ==> (y <= a <=> T) ==> y <= x`,
+					  REWRITE_TAC[IA] THEN REAL_ARITH_TAC) in
     fun y_tm x_th ->
-      let x_tm, bounds = dest_interval_arith (concl x_th) in
+      let x_tm, bounds = dest_IA (concl x_th) in
       let ltm, b_tm = dest_comb bounds in
       let a_tm = rand ltm in
       let flag, le_th = float_prove_le y_tm a_tm in
@@ -2917,14 +2917,14 @@ let float_prove_le_interval =
 	else
 	  false, le_th;;
 
-(* Compares y and an interval a <= x <= b (|- interval_arith x (a, b)). *)
+(* Compares y and an interval a <= x <= b (|- IA x (a, b)). *)
 (* Returns (true, |- x <= y) if b <= y.                                 *)     
 (* Returns (false, |- b <= y <=> F) if b > y.                           *)
 let float_prove_ge_interval =
-  let ge_interval = (UNDISCH_ALL o prove)(`interval_arith x (a,b) ==> (b <= y <=> T) ==> x <= y`,
-					  REWRITE_TAC[interval_arith] THEN REAL_ARITH_TAC) in
+  let ge_interval = (UNDISCH_ALL o prove)(`IA x (a,b) ==> (b <= y <=> T) ==> x <= y`,
+					  REWRITE_TAC[IA] THEN REAL_ARITH_TAC) in
     fun y_tm x_th ->
-      let x_tm, bounds = dest_interval_arith (concl x_th) in
+      let x_tm, bounds = dest_IA (concl x_th) in
       let ltm, b_tm = dest_comb bounds in
       let a_tm = rand ltm in
       let flag, le_th = float_prove_le b_tm y_tm in
@@ -2935,14 +2935,14 @@ let float_prove_ge_interval =
 	else
 	  false, le_th;;
 
-(* Compares y and an interval a <= x <= b (|- interval_arith x (a, b)). *)
+(* Compares y and an interval a <= x <= b (|- IA x (a, b)). *)
 (* Returns (true, |- y < x) if y < a.                                   *)     
 (* Returns (false, |- y < a <=> F) if y >= a.                           *)
 let float_prove_lt_interval =
-  let lt_interval = (UNDISCH_ALL o prove)(`interval_arith x (a,b) ==> (y < a <=> T) ==> y < x`,
-					  REWRITE_TAC[interval_arith] THEN REAL_ARITH_TAC) in
+  let lt_interval = (UNDISCH_ALL o prove)(`IA x (a,b) ==> (y < a <=> T) ==> y < x`,
+					  REWRITE_TAC[IA] THEN REAL_ARITH_TAC) in
     fun y_tm x_th ->
-      let x_tm, bounds = dest_interval_arith (concl x_th) in
+      let x_tm, bounds = dest_IA (concl x_th) in
       let ltm, b_tm = dest_comb bounds in
       let a_tm = rand ltm in
       let flag, lt_th = float_prove_lt y_tm a_tm in
@@ -2953,14 +2953,14 @@ let float_prove_lt_interval =
 	else
 	  false, lt_th;;
 
-(* Compares y and an interval a <= x <= b (|- interval_arith x (a, b)). *)
+(* Compares y and an interval a <= x <= b (|- IA x (a, b)). *)
 (* Returns (true, |- x < y) if b < y.                                   *)     
 (* Returns (false, |- b < y <=> F) if b >= y.                           *)
 let float_prove_gt_interval =
-  let gt_interval = (UNDISCH_ALL o prove)(`interval_arith x (a,b) ==> (b < y <=> T) ==> x < y`,
-					  REWRITE_TAC[interval_arith] THEN REAL_ARITH_TAC) in
+  let gt_interval = (UNDISCH_ALL o prove)(`IA x (a,b) ==> (b < y <=> T) ==> x < y`,
+					  REWRITE_TAC[IA] THEN REAL_ARITH_TAC) in
     fun y_tm x_th ->
-      let x_tm, bounds = dest_interval_arith (concl x_th) in
+      let x_tm, bounds = dest_IA (concl x_th) in
       let ltm, b_tm = dest_comb bounds in
       let a_tm = rand ltm in
       let flag, lt_th = float_prove_lt b_tm y_tm in
@@ -2971,17 +2971,17 @@ let float_prove_gt_interval =
 	else
 	  false, lt_th;;
 
-(* Compares y and an interval a <= x <= b (|- interval_arith x (a, b)). *)
+(* Compares y and an interval a <= x <= b (|- IA x (a, b)). *)
 (* Returns (-1, |- y <= x) if y <= a.                                   *)     
 (* Returns (1, |- x <= y) if b <= y.                                    *)
 (* Returns (0, |- T ) otherwise.                                        *)
 let float_compare_interval =
-  let le_interval = (UNDISCH_ALL o prove)(`interval_arith x (a,b) ==> (y <= a <=> T) ==> y <= x`,
-					  REWRITE_TAC[interval_arith] THEN REAL_ARITH_TAC) in
-  let ge_interval = (UNDISCH_ALL o prove)(`interval_arith x (a,b) ==> (b <= y <=> T) ==> x <= y`,
-					  REWRITE_TAC[interval_arith] THEN REAL_ARITH_TAC) in
+  let le_interval = (UNDISCH_ALL o prove)(`IA x (a,b) ==> (y <= a <=> T) ==> y <= x`,
+					  REWRITE_TAC[IA] THEN REAL_ARITH_TAC) in
+  let ge_interval = (UNDISCH_ALL o prove)(`IA x (a,b) ==> (b <= y <=> T) ==> x <= y`,
+					  REWRITE_TAC[IA] THEN REAL_ARITH_TAC) in
     fun y_tm x_th ->
-      let x_tm, bounds = dest_interval_arith (concl x_th) in
+      let x_tm, bounds = dest_IA (concl x_th) in
       let ltm, b_tm = dest_comb bounds in
       let a_tm = rand ltm in
       let inst th le_th =
@@ -3005,14 +3005,14 @@ let float_compare_interval =
 
 let FLOAT_OF_NUM' = (SPEC_ALL o REWRITE_RULE[min_exp_def]) FLOAT_OF_NUM;;
 
-let FLOAT_INTERVAL_OF_NUM = (NUMERALS_TO_NUM o REWRITE_RULE[min_exp_def] o prove)(`interval_arith (&n) (float_num F n min_exp, float_num F n min_exp)`,
+let FLOAT_INTERVAL_OF_NUM = (NUMERALS_TO_NUM o REWRITE_RULE[min_exp_def] o prove)(`IA (&n) (float_num F n min_exp, float_num F n min_exp)`,
    REWRITE_TAC[FLOAT_OF_NUM; CONST_INTERVAL]);;
 
 let FLOAT_F_bound' = (UNDISCH_ALL o SPEC_ALL) FLOAT_F_bound;;
 
 let FLOAT_T_bound' = (UNDISCH_ALL o SPEC_ALL) FLOAT_T_bound;;
 
-(* interval_arith x (float_num s1 n1 e1, float_num s2 n2 e2) -> x, float_num s1 n1 e1, float_num s2 n2 e2 *)
+(* IA x (float_num s1 n1 e1, float_num s2 n2 e2) -> x, float_num s1 n1 e1, float_num s2 n2 e2 *)
 let dest_float_interval tm =
   let ltm, rtm = dest_comb tm in
   let f1, f2 = dest_pair rtm in
@@ -3094,30 +3094,30 @@ let float_interval_round p th =
 let RULE = UNDISCH_ALL o NUMERALS_TO_NUM o PURE_REWRITE_RULE[GSYM IMP_IMP; min_exp_def];;
 
 let float_interval_abs_ft = (RULE o prove)
-  (`interval_arith x (float_num F n1 e1, float_num T n2 e2)
-     ==> interval_arith (abs x) (float_num F 0 min_exp, float_num F 0 min_exp)`,
+  (`IA x (float_num F n1 e1, float_num T n2 e2)
+     ==> IA (abs x) (float_num F 0 min_exp, float_num F 0 min_exp)`,
    DISCH_THEN (MP_TAC o MATCH_MP FLOAT_INTERVAL_FT_IMP_0) THEN
-     REWRITE_TAC[FLOAT_0; interval_arith] THEN REAL_ARITH_TAC);;
+     REWRITE_TAC[FLOAT_0; IA] THEN REAL_ARITH_TAC);;
 
 let float_interval_abs_ff = (RULE o prove)
-  (`interval_arith x (float_num F n1 e1, float_num F n2 e2)
-     ==> interval_arith (abs x) (float_num F n1 e1, float_num F n2 e2)`,
+  (`IA x (float_num F n1 e1, float_num F n2 e2)
+     ==> IA (abs x) (float_num F n1 e1, float_num F n2 e2)`,
    MP_TAC (SPECL[`n1:num`; `e1:num`] FLOAT_F_POS) THEN 
-     REWRITE_TAC[interval_arith] THEN REAL_ARITH_TAC);;
+     REWRITE_TAC[IA] THEN REAL_ARITH_TAC);;
 
 let float_interval_abs_tt = (RULE o prove)
-  (`interval_arith x (float_num T n1 e1, float_num T n2 e2)
-     ==> interval_arith (abs x) (float_num F n2 e2, float_num F n1 e1)`,
+  (`IA x (float_num T n1 e1, float_num T n2 e2)
+     ==> IA (abs x) (float_num F n2 e2, float_num F n1 e1)`,
    MP_TAC ((GSYM o SPEC `T`) FLOAT_NEG) THEN SIMP_TAC[] THEN DISCH_TAC THEN
      MP_TAC (SPECL[`n2:num`; `e2:num`] FLOAT_T_NEG) THEN
-     REWRITE_TAC[interval_arith] THEN REAL_ARITH_TAC);;
+     REWRITE_TAC[IA] THEN REAL_ARITH_TAC);;
 
 let float_interval_abs_tf = (RULE o prove)
-  (`interval_arith x (float_num T n1 e1, float_num F n2 e2) /\
+  (`IA x (float_num T n1 e1, float_num F n2 e2) /\
      max (float_num F n1 e1) (float_num F n2 e2) = t
-      ==> interval_arith (abs x) (float_num F 0 min_exp, t)`,
+      ==> IA (abs x) (float_num F 0 min_exp, t)`,
    MP_TAC ((GSYM o SPEC `F`) FLOAT_NEG) THEN SIMP_TAC[] THEN DISCH_TAC THEN
-     REWRITE_TAC[interval_arith; FLOAT_0] THEN REAL_ARITH_TAC);;
+     REWRITE_TAC[IA; FLOAT_0] THEN REAL_ARITH_TAC);;
 
 let float_interval_abs th =
   let x, lo, hi = dest_float_interval (concl th) in
@@ -3149,17 +3149,17 @@ let float_interval_abs th =
 (****************************************)
 (* float_interval_lt *)
 
-let FLOAT_INTERVAL_LT = prove(`interval_arith x (lo1, hi1) /\ interval_arith y (lo2, hi2) /\ hi1 < lo2
+let FLOAT_INTERVAL_LT = prove(`IA x (lo1, hi1) /\ IA y (lo2, hi2) /\ hi1 < lo2
 				==> x < y`,
-			      REWRITE_TAC[interval_arith] THEN
+			      REWRITE_TAC[IA] THEN
 				REAL_ARITH_TAC);;
 
 
 (****************************************)
 (* float_interval_neg *)
 
-let FLOAT_INTERVAL_NEG = prove(`!s1 s2. interval_arith x (float_num s1 n1 e1, float_num s2 n2 e2)
-                                 ==> interval_arith (--x) (float_num (~s2) n2 e2, float_num (~s1) n1 e1)`,
+let FLOAT_INTERVAL_NEG = prove(`!s1 s2. IA x (float_num s1 n1 e1, float_num s2 n2 e2)
+                                 ==> IA (--x) (float_num (~s2) n2 e2, float_num (~s1) n1 e1)`,
    REPEAT GEN_TAC THEN
      DISCH_THEN (fun th -> MP_TAC (MATCH_MP INTERVAL_NEG th)) THEN
      SIMP_TAC[FLOAT_NEG]);;
@@ -3202,32 +3202,32 @@ let f1_1_var = `f1_1:real` and
 
 (* FT_xx *)
 let FLOAT_INTERVAL_MUL_FT_xx = (UNDISCH_ALL o NUMERALS_TO_NUM o REWRITE_RULE[GSYM IMP_IMP; min_exp_def] o prove)(
-  `interval_arith x (float_num F n1 e1, float_num T n2 e2)
-  ==> interval_arith (x * y) (float_num F 0 min_exp, float_num F 0 min_exp)`,
+  `IA x (float_num F n1 e1, float_num T n2 e2)
+  ==> IA (x * y) (float_num F 0 min_exp, float_num F 0 min_exp)`,
   STRIP_TAC THEN
     FIRST_X_ASSUM (fun th -> REWRITE_TAC[MATCH_MP FLOAT_INTERVAL_FT_IMP_0 th]) THEN
-    REWRITE_TAC[REAL_MUL_LZERO; interval_arith] THEN
+    REWRITE_TAC[REAL_MUL_LZERO; IA] THEN
     MP_TAC (GEN_ALL (SPECL [`s:bool`; `0`] FLOAT_EQ_0)) THEN SIMP_TAC[REAL_LE_REFL]);;
 
 
 (* xx_FT *)
 let FLOAT_INTERVAL_MUL_xx_FT = (UNDISCH_ALL o NUMERALS_TO_NUM o REWRITE_RULE[GSYM IMP_IMP; min_exp_def] o prove)(
-  `interval_arith y (float_num F m1 r1, float_num T m2 r2)
-    ==> interval_arith (x * y) (float_num F 0 min_exp, float_num F 0 min_exp)`,
+  `IA y (float_num F m1 r1, float_num T m2 r2)
+    ==> IA (x * y) (float_num F 0 min_exp, float_num F 0 min_exp)`,
   STRIP_TAC THEN
     FIRST_X_ASSUM (fun th -> REWRITE_TAC[MATCH_MP FLOAT_INTERVAL_FT_IMP_0 th]) THEN
-    REWRITE_TAC[REAL_MUL_RZERO; interval_arith] THEN
+    REWRITE_TAC[REAL_MUL_RZERO; IA] THEN
     MP_TAC (GEN_ALL (SPECL [`s:bool`; `0`] FLOAT_EQ_0)) THEN SIMP_TAC[REAL_LE_REFL]);;
 
   
 
 (* FF_FF *)
 let FLOAT_INTERVAL_MUL_FF_FF = (UNDISCH_ALL o REWRITE_RULE[GSYM IMP_IMP] o prove)(
-  `interval_arith x (float_num F n1 e1, float_num F n2 e2) /\
-    interval_arith y (float_num F m1 r1, float_num F m2 r2) /\
+  `IA x (float_num F n1 e1, float_num F n2 e2) /\
+    IA y (float_num F m1 r1, float_num F m2 r2) /\
     f1 <= float_num F n1 e1 * float_num F m1 r1 /\
     float_num F n2 e2 * float_num F m2 r2 <= f2
-    ==> interval_arith (x * y) (f1, f2)`,
+    ==> IA (x * y) (f1, f2)`,
    MAP_EVERY ABBREV_TAC [`a = float_num F n1 e1`; `b = float_num F n2 e2`; `c = float_num F m1 r1`; `d = float_num F m2 r2`] THEN
      SUBGOAL_THEN `&0 <= a /\ &0 <= b /\ &0 <= c /\ &0 <= d` MP_TAC THENL
      [
@@ -3236,7 +3236,7 @@ let FLOAT_INTERVAL_MUL_FF_FF = (UNDISCH_ALL o REWRITE_RULE[GSYM IMP_IMP] o prove
        ALL_TAC
      ] THEN
      REPEAT (POP_ASSUM (fun th -> ALL_TAC)) THEN
-     REWRITE_TAC[interval_arith] THEN
+     REWRITE_TAC[IA] THEN
      REPEAT STRIP_TAC THENL
      [
        MATCH_MP_TAC REAL_LE_TRANS THEN
@@ -3258,13 +3258,13 @@ let FLOAT_INTERVAL_MUL_FF_FF = (UNDISCH_ALL o REWRITE_RULE[GSYM IMP_IMP] o prove
 
 (* TT_TT *)
 let FLOAT_INTERVAL_MUL_TT_TT = (UNDISCH_ALL o REWRITE_RULE[GSYM IMP_IMP] o prove)(
-  `interval_arith x (float_num T n1 e1, float_num T n2 e2) /\
-    interval_arith y (float_num T m1 r1, float_num T m2 r2) /\
+  `IA x (float_num T n1 e1, float_num T n2 e2) /\
+    IA y (float_num T m1 r1, float_num T m2 r2) /\
     f1 <= float_num T n2 e2 * float_num T m2 r2 /\
     float_num T n1 e1 * float_num T m1 r1 <= f2
-    ==> interval_arith (x * y) (f1, f2)`,
+    ==> IA (x * y) (f1, f2)`,
   REWRITE_TAC[FLOAT_NEG_T] THEN
-    REWRITE_TAC[interval_arith] THEN
+    REWRITE_TAC[IA] THEN
     MAP_EVERY ABBREV_TAC [`a = float_num F n1 e1`; `b = float_num F n2 e2`; `c = float_num F m1 r1`; `d = float_num F m2 r2`] THEN
     SUBGOAL_THEN `&0 <= a /\ &0 <= b /\ &0 <= c /\ &0 <= d` MP_TAC THENL
     [
@@ -3299,13 +3299,13 @@ let FLOAT_INTERVAL_MUL_TT_TT = (UNDISCH_ALL o REWRITE_RULE[GSYM IMP_IMP] o prove
 
 (* FF_TT *)
 let FLOAT_INTERVAL_MUL_FF_TT = (UNDISCH_ALL o REWRITE_RULE[GSYM IMP_IMP] o prove)(
-  `interval_arith x (float_num F n1 e1, float_num F n2 e2) /\
-    interval_arith y (float_num T m1 r1, float_num T m2 r2) /\
+  `IA x (float_num F n1 e1, float_num F n2 e2) /\
+    IA y (float_num T m1 r1, float_num T m2 r2) /\
     f1 <= float_num F n2 e2 * float_num T m1 r1 /\
     float_num F n1 e1 * float_num T m2 r2 <= f2
-    ==> interval_arith (x * y) (f1, f2)`,
+    ==> IA (x * y) (f1, f2)`,
   REWRITE_TAC[FLOAT_NEG_T] THEN
-    REWRITE_TAC[interval_arith] THEN
+    REWRITE_TAC[IA] THEN
     MAP_EVERY ABBREV_TAC [`a = float_num F n1 e1`; `b = float_num F n2 e2`; `c = float_num F m1 r1`; `d = float_num F m2 r2`] THEN
     SUBGOAL_THEN `&0 <= a /\ &0 <= b /\ &0 <= c /\ &0 <= d` MP_TAC THENL
     [
@@ -3342,11 +3342,11 @@ let FLOAT_INTERVAL_MUL_FF_TT = (UNDISCH_ALL o REWRITE_RULE[GSYM IMP_IMP] o prove
 
 (* TT_FF *)
 let FLOAT_INTERVAL_MUL_TT_FF = (UNDISCH_ALL o REWRITE_RULE[GSYM IMP_IMP] o prove)(
-  `interval_arith x (float_num T n1 e1, float_num T n2 e2) /\
-    interval_arith y (float_num F m1 r1, float_num F m2 r2) /\
+  `IA x (float_num T n1 e1, float_num T n2 e2) /\
+    IA y (float_num F m1 r1, float_num F m2 r2) /\
     f1 <= float_num T n1 e1 * float_num F m2 r2 /\
     float_num T n2 e2 * float_num F m1 r1 <= f2
-    ==> interval_arith (x * y) (f1, f2)`,
+    ==> IA (x * y) (f1, f2)`,
    STRIP_TAC THEN
      MP_TAC ((GEN_ALL o DISCH_ALL) FLOAT_INTERVAL_MUL_FF_TT) THEN
      DISCH_THEN (MP_TAC o SPECL[`n1:num`; `e1:num`; `n2:num`; `e2:num`; `m1:num`; `r1:num`; `m2:num`; `r2:num`]) THEN
@@ -3356,13 +3356,13 @@ let FLOAT_INTERVAL_MUL_TT_FF = (UNDISCH_ALL o REWRITE_RULE[GSYM IMP_IMP] o prove
 
 (* TF_FF *)
 let FLOAT_INTERVAL_MUL_TF_FF = (UNDISCH_ALL o REWRITE_RULE[GSYM IMP_IMP] o prove)(
-  `interval_arith x (float_num T n1 e1, float_num F n2 e2) /\
-    interval_arith y (float_num F m1 r1, float_num F m2 r2) /\
+  `IA x (float_num T n1 e1, float_num F n2 e2) /\
+    IA y (float_num F m1 r1, float_num F m2 r2) /\
     f1 <= float_num T n1 e1 * float_num F m2 r2 /\
     float_num F n2 e2 * float_num F m2 r2 <= f2
-    ==> interval_arith (x * y) (f1, f2)`,
+    ==> IA (x * y) (f1, f2)`,
   REWRITE_TAC[FLOAT_NEG_T] THEN
-    REWRITE_TAC[interval_arith] THEN
+    REWRITE_TAC[IA] THEN
     MAP_EVERY ABBREV_TAC [`a = float_num F n1 e1`; `b = float_num F n2 e2`; `c = float_num F m1 r1`; `d = float_num F m2 r2`] THEN
     STRIP_TAC THEN
     SUBGOAL_THEN `&0 <= a /\ &0 <= b /\ &0 <= c /\ &0 <= d` ASSUME_TAC THENL
@@ -3417,13 +3417,13 @@ let FLOAT_INTERVAL_MUL_TF_FF = (UNDISCH_ALL o REWRITE_RULE[GSYM IMP_IMP] o prove
 
 (* TF_TT *)
 let FLOAT_INTERVAL_MUL_TF_TT = (UNDISCH_ALL o REWRITE_RULE[GSYM IMP_IMP] o prove)(
-  `interval_arith x (float_num T n1 e1, float_num F n2 e2) /\
-    interval_arith y (float_num T m1 r1, float_num T m2 r2) /\
+  `IA x (float_num T n1 e1, float_num F n2 e2) /\
+    IA y (float_num T m1 r1, float_num T m2 r2) /\
     f1 <= float_num F n2 e2 * float_num T m1 r1 /\
     float_num T n1 e1 * float_num T m1 r1 <= f2
-    ==> interval_arith (x * y) (f1, f2)`,
+    ==> IA (x * y) (f1, f2)`,
   REWRITE_TAC[FLOAT_NEG_T] THEN
-    REWRITE_TAC[interval_arith] THEN
+    REWRITE_TAC[IA] THEN
     MAP_EVERY ABBREV_TAC [`a = float_num F n1 e1`; `b = float_num F n2 e2`; `c = float_num F m1 r1`; `d = float_num F m2 r2`] THEN
     STRIP_TAC THEN
     SUBGOAL_THEN `&0 <= a /\ &0 <= b /\ &0 <= c /\ &0 <= d` ASSUME_TAC THENL
@@ -3482,11 +3482,11 @@ let FLOAT_INTERVAL_MUL_TF_TT = (UNDISCH_ALL o REWRITE_RULE[GSYM IMP_IMP] o prove
 
 (* FF_TF *)
 let FLOAT_INTERVAL_MUL_FF_TF = (UNDISCH_ALL o REWRITE_RULE[GSYM IMP_IMP] o prove)(
-  `interval_arith x (float_num F n1 e1, float_num F n2 e2) /\
-    interval_arith y (float_num T m1 r1, float_num F m2 r2) /\
+  `IA x (float_num F n1 e1, float_num F n2 e2) /\
+    IA y (float_num T m1 r1, float_num F m2 r2) /\
     f1 <= float_num F n2 e2 * float_num T m1 r1 /\
     float_num F n2 e2 * float_num F m2 r2 <= f2
-    ==> interval_arith (x * y) (f1, f2)`,
+    ==> IA (x * y) (f1, f2)`,
   STRIP_TAC THEN
     MP_TAC ((SPECL [`n1:num`; `e1:num`; `n2:num`; `e2:num`; `m1:num`; `r1:num`; `m2:num`; `r2:num`; `y:real`; `x:real`; `f1:real`; `f2:real`] o GEN_ALL o DISCH_ALL) FLOAT_INTERVAL_MUL_TF_FF) THEN
     ASM_REWRITE_TAC[REAL_MUL_SYM] THEN DISCH_THEN MATCH_MP_TAC THEN
@@ -3494,11 +3494,11 @@ let FLOAT_INTERVAL_MUL_FF_TF = (UNDISCH_ALL o REWRITE_RULE[GSYM IMP_IMP] o prove
 
 (* TT_TF *)
 let FLOAT_INTERVAL_MUL_TT_TF = (UNDISCH_ALL o REWRITE_RULE[GSYM IMP_IMP] o prove)(
-  `interval_arith x (float_num T n1 e1, float_num T n2 e2) /\
-    interval_arith y (float_num T m1 r1, float_num F m2 r2) /\
+  `IA x (float_num T n1 e1, float_num T n2 e2) /\
+    IA y (float_num T m1 r1, float_num F m2 r2) /\
     f1 <= float_num T n1 e1 * float_num F m2 r2 /\
     float_num T n1 e1 * float_num T m1 r1 <= f2
-    ==> interval_arith (x * y) (f1, f2)`,
+    ==> IA (x * y) (f1, f2)`,
   STRIP_TAC THEN
     MP_TAC ((SPECL [`n1:num`; `e1:num`; `n2:num`; `e2:num`; `m1:num`; `r1:num`; `m2:num`; `r2:num`; `y:real`; `x:real`; `f1:real`; `f2:real`] o GEN_ALL o DISCH_ALL) FLOAT_INTERVAL_MUL_TF_TT) THEN
     ASM_REWRITE_TAC[REAL_MUL_SYM] THEN POP_ASSUM MP_TAC THEN POP_ASSUM MP_TAC THEN
@@ -3506,17 +3506,17 @@ let FLOAT_INTERVAL_MUL_TT_TF = (UNDISCH_ALL o REWRITE_RULE[GSYM IMP_IMP] o prove
 
 (* TF_TF *)
 let FLOAT_INTERVAL_MUL_TF_TF = (UNDISCH_ALL o REWRITE_RULE[GSYM IMP_IMP] o prove)(
-  `interval_arith x (float_num T n1 e1, float_num F n2 e2) /\
-    interval_arith y (float_num T m1 r1, float_num F m2 r2) /\
+  `IA x (float_num T n1 e1, float_num F n2 e2) /\
+    IA y (float_num T m1 r1, float_num F m2 r2) /\
     f1_1 <= float_num T n1 e1 * float_num F m2 r2 /\
     f1_2 <= float_num F n2 e2 * float_num T m1 r1 /\
     min f1_1 f1_2 = f1 /\
     float_num T n1 e1 * float_num T m1 r1 <= f2_1 /\
     float_num F n2 e2 * float_num F m2 r2 <= f2_2 /\
     max f2_1 f2_2 = f2
-    ==> interval_arith (x * y) (f1, f2)`,
+    ==> IA (x * y) (f1, f2)`,
   REWRITE_TAC[EQ_SYM_EQ; FLOAT_NEG_T] THEN
-    REWRITE_TAC[interval_arith] THEN
+    REWRITE_TAC[IA] THEN
     MAP_EVERY ABBREV_TAC [`a = float_num F n1 e1`; `b = float_num F n2 e2`; `c = float_num F m1 r1`; `d = float_num F m2 r2`] THEN
     STRIP_TAC THEN
     SUBGOAL_THEN `&0 <= a /\ &0 <= b /\ &0 <= c /\ &0 <= d` ASSUME_TAC THENL
@@ -3725,20 +3725,20 @@ let float_interval_mul =
 
 (* FT_xx *)
 let FLOAT_INTERVAL_DIV_FT_xx = prove(
-  `interval_arith x (float_num F n1 e1, float_num T n2 e2)
-  ==> interval_arith (x / y) (float_num F 0 min_exp, float_num F 0 min_exp)`,
+  `IA x (float_num F n1 e1, float_num T n2 e2)
+  ==> IA (x / y) (float_num F 0 min_exp, float_num F 0 min_exp)`,
   REWRITE_TAC[real_div] THEN DISCH_THEN (MP_TAC o MATCH_MP FLOAT_INTERVAL_FT_IMP_0) THEN
-    SIMP_TAC[REAL_MUL_LZERO; interval_arith] THEN
+    SIMP_TAC[REAL_MUL_LZERO; IA] THEN
     MP_TAC (GEN_ALL (SPECL [`s:bool`; `0`] FLOAT_EQ_0)) THEN SIMP_TAC[REAL_LE_REFL]);;
 
 (* FF_FF *)
 let FLOAT_INTERVAL_DIV_FF_FF = prove(
   `~(m1 = 0) /\
-    interval_arith x (float_num F n1 e1, float_num F n2 e2) /\
-    interval_arith y (float_num F m1 r1, float_num F m2 r2) /\
+    IA x (float_num F n1 e1, float_num F n2 e2) /\
+    IA y (float_num F m1 r1, float_num F m2 r2) /\
     f1 <= float_num F n1 e1 / float_num F m2 r2 /\
     float_num F n2 e2 / float_num F m1 r1 <= f2
-    ==> interval_arith (x / y) (f1, f2)`,
+    ==> IA (x / y) (f1, f2)`,
    MAP_EVERY ABBREV_TAC [`a = float_num F n1 e1`; `b = float_num F n2 e2`; `c = float_num F m1 r1`; `d = float_num F m2 r2`] THEN
      REWRITE_TAC[real_div] THEN
      STRIP_TAC THEN
@@ -3758,15 +3758,15 @@ let FLOAT_INTERVAL_DIV_FF_FF = prove(
      [
        MATCH_MP_TAC (REAL_ARITH `~(c = &0) /\ &0 <= c /\ c <= d ==> ~(d = &0)`) THEN
 	 ASM_REWRITE_TAC[] THEN
-	 UNDISCH_TAC `interval_arith y (c,d)` THEN
-	 REWRITE_TAC[interval_arith] THEN
+	 UNDISCH_TAC `IA y (c,d)` THEN
+	 REWRITE_TAC[IA] THEN
 	 REAL_ARITH_TAC;
        ALL_TAC
      ] THEN
 
      REPLICATE_TAC 10 (POP_ASSUM MP_TAC) THEN
      REPEAT (POP_ASSUM (fun th -> ALL_TAC)) THEN
-     REWRITE_TAC[interval_arith] THEN
+     REWRITE_TAC[IA] THEN
      REPEAT STRIP_TAC THENL
      [
        MATCH_MP_TAC REAL_LE_TRANS THEN
@@ -3800,16 +3800,16 @@ let FLOAT_INTERVAL_DIV_FF_FF = prove(
 (* TT_TT *)
 let FLOAT_INTERVAL_DIV_TT_TT = prove(
   `~(m2 = 0) /\
-    interval_arith x (float_num T n1 e1, float_num T n2 e2) /\
-    interval_arith y (float_num T m1 r1, float_num T m2 r2) /\
+    IA x (float_num T n1 e1, float_num T n2 e2) /\
+    IA y (float_num T m1 r1, float_num T m2 r2) /\
     f1 <= float_num T n2 e2 / float_num T m1 r1 /\
     float_num T n1 e1 / float_num T m2 r2 <= f2
-    ==> interval_arith (x / y) (f1,f2)`,
+    ==> IA (x / y) (f1,f2)`,
    REWRITE_TAC[FLOAT_NEG_T] THEN
      REWRITE_TAC[real_div; REAL_INV_NEG; REAL_NEG_MUL2] THEN
-     GEN_REWRITE_TAC (LAND_CONV o DEPTH_CONV)[interval_arith] THEN
+     GEN_REWRITE_TAC (LAND_CONV o DEPTH_CONV)[IA] THEN
      REWRITE_TAC[REAL_ARITH `--a <= x /\ x <= --b <=> b <= --x /\ --x <= a`] THEN
-     GEN_REWRITE_TAC (LAND_CONV o DEPTH_CONV)[GSYM interval_arith] THEN
+     GEN_REWRITE_TAC (LAND_CONV o DEPTH_CONV)[GSYM IA] THEN
      STRIP_TAC THEN
      MP_TAC ((SPECL[`n2:num`; `e2:num`; `m1:num`; `r1:num`; `n1:num`; `e1:num`; `m2:num`; `r2:num`; `--x`; `--y`] o GEN_ALL) FLOAT_INTERVAL_DIV_FF_FF) THEN
      REWRITE_TAC[real_div; REAL_INV_NEG; REAL_NEG_MUL2] THEN
@@ -3819,18 +3819,18 @@ let FLOAT_INTERVAL_DIV_TT_TT = prove(
 (* FF_TT *)
 let FLOAT_INTERVAL_DIV_FF_TT = prove(
   `~(m2 = 0) /\
-    interval_arith x (float_num F n1 e1, float_num F n2 e2) /\
-    interval_arith y (float_num T m1 r1, float_num T m2 r2) /\
+    IA x (float_num F n1 e1, float_num F n2 e2) /\
+    IA y (float_num T m1 r1, float_num T m2 r2) /\
     f1 <= float_num F n2 e2 / float_num T m2 r2 /\
     float_num F n1 e1 / float_num T m1 r1 <= f2
-    ==> interval_arith (x / y) (f1,f2)`,
+    ==> IA (x / y) (f1,f2)`,
    REWRITE_TAC[FLOAT_NEG_T] THEN
      REWRITE_TAC[real_div; REAL_INV_NEG] THEN
      REWRITE_TAC[REAL_ARITH `a * --b <= c <=> --c <= a * b`] THEN
      REWRITE_TAC[REAL_ARITH `c <= a * --b <=> a * b <= --c`] THEN
-     GEN_REWRITE_TAC (LAND_CONV o DEPTH_CONV)[interval_arith] THEN
+     GEN_REWRITE_TAC (LAND_CONV o DEPTH_CONV)[IA] THEN
      REWRITE_TAC[REAL_ARITH `--a <= x /\ x <= --b <=> b <= --x /\ --x <= a`] THEN
-     GEN_REWRITE_TAC (LAND_CONV o DEPTH_CONV)[GSYM interval_arith] THEN
+     GEN_REWRITE_TAC (LAND_CONV o DEPTH_CONV)[GSYM IA] THEN
      STRIP_TAC THEN
      MP_TAC ((SPECL[`n1:num`; `e1:num`; `m1:num`; `r1:num`; `n2:num`; `e2:num`; `m2:num`; `r2:num`; `x:real`; `--y`; `--f2`; `--f1`] o GEN_ALL) FLOAT_INTERVAL_DIV_FF_FF) THEN
      ANTS_TAC THENL
@@ -3838,24 +3838,24 @@ let FLOAT_INTERVAL_DIV_FF_TT = prove(
        ASM_REWRITE_TAC[real_div];
        ALL_TAC
      ] THEN
-     REWRITE_TAC[real_div; REAL_INV_NEG; interval_arith] THEN
+     REWRITE_TAC[real_div; REAL_INV_NEG; IA] THEN
      REAL_ARITH_TAC);;
 
 (* TT_FF *)
 let FLOAT_INTERVAL_DIV_TT_FF = prove(
   `~(m1 = 0) /\
-    interval_arith x (float_num T n1 e1, float_num T n2 e2) /\
-    interval_arith y (float_num F m1 r1, float_num F m2 r2) /\
+    IA x (float_num T n1 e1, float_num T n2 e2) /\
+    IA y (float_num F m1 r1, float_num F m2 r2) /\
     f1 <= float_num T n1 e1 / float_num F m1 r1 /\
     float_num T n2 e2 / float_num F m2 r2 <= f2
-    ==> interval_arith (x / y) (f1,f2)`,
+    ==> IA (x / y) (f1,f2)`,
    REWRITE_TAC[FLOAT_NEG_T] THEN
      REWRITE_TAC[real_div; REAL_INV_NEG] THEN
      REWRITE_TAC[REAL_ARITH `--a * b <= c <=> --c <= a * b`] THEN
      REWRITE_TAC[REAL_ARITH `c <= --a * b <=> a * b <= --c`] THEN
-     GEN_REWRITE_TAC (LAND_CONV o DEPTH_CONV)[interval_arith] THEN
+     GEN_REWRITE_TAC (LAND_CONV o DEPTH_CONV)[IA] THEN
      REWRITE_TAC[REAL_ARITH `--a <= x /\ x <= --b <=> b <= --x /\ --x <= a`] THEN
-     GEN_REWRITE_TAC (LAND_CONV o DEPTH_CONV)[GSYM interval_arith] THEN
+     GEN_REWRITE_TAC (LAND_CONV o DEPTH_CONV)[GSYM IA] THEN
      STRIP_TAC THEN
      MP_TAC ((SPECL[`n2:num`; `e2:num`; `m2:num`; `r2:num`; `n1:num`; `e1:num`; `m1:num`; `r1:num`; `--x:real`; `y:real`; `--f2`; `--f1`] o GEN_ALL) FLOAT_INTERVAL_DIV_FF_FF) THEN
      ANTS_TAC THENL
@@ -3863,18 +3863,18 @@ let FLOAT_INTERVAL_DIV_TT_FF = prove(
        ASM_REWRITE_TAC[real_div];
        ALL_TAC
      ] THEN
-     REWRITE_TAC[real_div; REAL_INV_NEG; interval_arith] THEN
+     REWRITE_TAC[real_div; REAL_INV_NEG; IA] THEN
      REAL_ARITH_TAC);;
 
 
 (* TF_FF *)
 let FLOAT_INTERVAL_DIV_TF_FF = prove(
   `~(m1 = 0) /\
-    interval_arith x (float_num T n1 e1, float_num F n2 e2) /\
-    interval_arith y (float_num F m1 r1, float_num F m2 r2) /\
+    IA x (float_num T n1 e1, float_num F n2 e2) /\
+    IA y (float_num F m1 r1, float_num F m2 r2) /\
     f1 <= float_num T n1 e1 / float_num F m1 r1 /\
     float_num F n2 e2 / float_num F m1 r1 <= f2
-    ==> interval_arith (x / y) (f1,f2)`,
+    ==> IA (x / y) (f1,f2)`,
    REWRITE_TAC[FLOAT_NEG_T] THEN STRIP_TAC THEN
      MAP_EVERY ABBREV_TAC [`a = float_num F n1 e1`; `b = float_num F n2 e2`; `c = float_num F m1 r1`; `d = float_num F m2 r2`] THEN
      SUBGOAL_THEN `&0 <= a /\ &0 <= b /\ &0 <= c /\ &0 <= d` ASSUME_TAC THENL
@@ -3885,10 +3885,10 @@ let FLOAT_INTERVAL_DIV_TF_FF = prove(
 
      DISJ_CASES_TAC (REAL_ARITH `&0 <= x \/ x <= &0`) THENL
      [
-       SUBGOAL_THEN `interval_arith x (float_num F 0 0, b)` ASSUME_TAC THENL
+       SUBGOAL_THEN `IA x (float_num F 0 0, b)` ASSUME_TAC THENL
 	 [
-	   UNDISCH_TAC `interval_arith x (--a, b)` THEN POP_ASSUM MP_TAC THEN
-	     REWRITE_TAC[interval_arith; FLOAT_0] THEN REAL_ARITH_TAC;
+	   UNDISCH_TAC `IA x (--a, b)` THEN POP_ASSUM MP_TAC THEN
+	     REWRITE_TAC[IA; FLOAT_0] THEN REAL_ARITH_TAC;
 	   ALL_TAC
 	 ] THEN
 
@@ -3907,10 +3907,10 @@ let FLOAT_INTERVAL_DIV_TF_FF = prove(
        ALL_TAC
      ] THEN
 
-     SUBGOAL_THEN `interval_arith x (--a, float_num T 0 0)` ASSUME_TAC THENL
+     SUBGOAL_THEN `IA x (--a, float_num T 0 0)` ASSUME_TAC THENL
      [
-       UNDISCH_TAC `interval_arith x (--a, b)` THEN POP_ASSUM MP_TAC THEN
-	 REWRITE_TAC[interval_arith; FLOAT_0] THEN REAL_ARITH_TAC;
+       UNDISCH_TAC `IA x (--a, b)` THEN POP_ASSUM MP_TAC THEN
+	 REWRITE_TAC[IA; FLOAT_0] THEN REAL_ARITH_TAC;
        ALL_TAC
      ] THEN
 
@@ -3929,11 +3929,11 @@ let FLOAT_INTERVAL_DIV_TF_FF = prove(
 (* TF_TT *)
 let FLOAT_INTERVAL_DIV_TF_TT = prove(
   `~(m2 = 0) /\
-    interval_arith x (float_num T n1 e1, float_num F n2 e2) /\
-    interval_arith y (float_num T m1 r1, float_num T m2 r2) /\
+    IA x (float_num T n1 e1, float_num F n2 e2) /\
+    IA y (float_num T m1 r1, float_num T m2 r2) /\
     f1 <= float_num F n2 e2 / float_num T m2 r2 /\
     float_num T n1 e1 / float_num T m2 r2 <= f2
-    ==> interval_arith (x / y) (f1,f2)`,
+    ==> IA (x / y) (f1,f2)`,
    REWRITE_TAC[FLOAT_NEG_T] THEN STRIP_TAC THEN
      MAP_EVERY ABBREV_TAC [`a = float_num F n1 e1`; `b = float_num F n2 e2`; `c = float_num F m1 r1`; `d = float_num F m2 r2`] THEN
      SUBGOAL_THEN `&0 <= a /\ &0 <= b /\ &0 <= c /\ &0 <= d` ASSUME_TAC THENL
@@ -3944,10 +3944,10 @@ let FLOAT_INTERVAL_DIV_TF_TT = prove(
 
      DISJ_CASES_TAC (REAL_ARITH `x <= &0 \/ &0 <= x`) THENL
      [
-       SUBGOAL_THEN `interval_arith x (--a, float_num T 0 0)` ASSUME_TAC THENL
+       SUBGOAL_THEN `IA x (--a, float_num T 0 0)` ASSUME_TAC THENL
 	 [
-	   UNDISCH_TAC `interval_arith x (--a, b)` THEN POP_ASSUM MP_TAC THEN
-	     REWRITE_TAC[interval_arith; FLOAT_0] THEN REAL_ARITH_TAC;
+	   UNDISCH_TAC `IA x (--a, b)` THEN POP_ASSUM MP_TAC THEN
+	     REWRITE_TAC[IA; FLOAT_0] THEN REAL_ARITH_TAC;
 	   ALL_TAC
 	 ] THEN
 
@@ -3967,10 +3967,10 @@ let FLOAT_INTERVAL_DIV_TF_TT = prove(
        ALL_TAC
      ] THEN
 
-     SUBGOAL_THEN `interval_arith x (float_num F 0 0, b)` ASSUME_TAC THENL
+     SUBGOAL_THEN `IA x (float_num F 0 0, b)` ASSUME_TAC THENL
      [
-       UNDISCH_TAC `interval_arith x (--a, b)` THEN POP_ASSUM MP_TAC THEN
-	 REWRITE_TAC[interval_arith; FLOAT_0] THEN REAL_ARITH_TAC;
+       UNDISCH_TAC `IA x (--a, b)` THEN POP_ASSUM MP_TAC THEN
+	 REWRITE_TAC[IA; FLOAT_0] THEN REAL_ARITH_TAC;
        ALL_TAC
      ] THEN
 
@@ -4064,18 +4064,18 @@ let n1_var_real = `n1:real` and
     m_var_real = `m:real`;;
 
 let INTERVAL_ADD = (UNDISCH_ALL o REWRITE_RULE[GSYM IMP_IMP] o prove)(
-  `interval_arith x (n1, m1) /\
-    interval_arith y (n2, m2) /\
+  `IA x (n1, m1) /\
+    IA y (n2, m2) /\
     n <= n1 + n2 /\ m1 + m2 <= m
-    ==> interval_arith (x + y) (n, m)`,
-   REWRITE_TAC[interval_arith] THEN REAL_ARITH_TAC);;
+    ==> IA (x + y) (n, m)`,
+   REWRITE_TAC[IA] THEN REAL_ARITH_TAC);;
 
 let INTERVAL_SUB = (UNDISCH_ALL o REWRITE_RULE[GSYM IMP_IMP] o prove)(
-  `interval_arith x (n1, m1) /\
-    interval_arith y (n2, m2) /\
+  `IA x (n1, m1) /\
+    IA y (n2, m2) /\
     n <= n1 - m2 /\ m1 - n2 <= m
-    ==> interval_arith (x - y) (n, m)`,
-  REWRITE_TAC[interval_arith] THEN REAL_ARITH_TAC);;
+    ==> IA (x - y) (n, m)`,
+  REWRITE_TAC[IA] THEN REAL_ARITH_TAC);;
 
 
  let float_interval_add pp th1 th2 =
@@ -4122,11 +4122,11 @@ let float_abs tm =
 (*******************************)
 (* float_interval_sqrt *)
 
-let FLOAT_INTERVAL_SQRT = prove(`interval_arith x (float_num F n1 e1, hi) /\
+let FLOAT_INTERVAL_SQRT = prove(`IA x (float_num F n1 e1, hi) /\
 				  f1 <= sqrt (float_num F n1 e1) /\ sqrt hi <= f2
-				  ==> interval_arith (sqrt x) (f1, f2)`,
+				  ==> IA (sqrt x) (f1, f2)`,
    ABBREV_TAC `lo = float_num F n1 e1` THEN
-     REWRITE_TAC[interval_arith] THEN
+     REWRITE_TAC[IA] THEN
      STRIP_TAC THEN
      SUBGOAL_THEN `&0 <= lo /\ &0 <= hi` ASSUME_TAC THENL
      [

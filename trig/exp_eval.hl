@@ -49,11 +49,11 @@ let th_rule = UNDISCH_ALL o PURE_REWRITE_RULE[GSYM IMP_IMP] o SPEC_ALL;;
 (* ----------------- *)
 
 let exp_interval = (th_rule o prove)
-  (`interval_arith x (a, b) /\
+  (`IA x (a, b) /\
      lo <= exp a /\
      exp b <= hi
-     ==> interval_arith (exp x) (lo, hi)`,
-   REWRITE_TAC[interval_arith] THEN REPEAT STRIP_TAC THENL [
+     ==> IA (exp x) (lo, hi)`,
+   REWRITE_TAC[IA] THEN REPEAT STRIP_TAC THENL [
      MATCH_MP_TAC REAL_LE_TRANS THEN EXISTS_TAC `exp a` THEN
        ASM_REWRITE_TAC[REAL_EXP_MONO_LE];
      MATCH_MP_TAC REAL_LE_TRANS THEN EXISTS_TAC `exp b` THEN
@@ -62,18 +62,18 @@ let exp_interval = (th_rule o prove)
 
 let bound_pos_low_trans = prove
   (`a <= e ==> 
-     interval_arith r (&0, a) ==>
+     IA r (&0, a) ==>
      r <= e`,
-   REWRITE_TAC[interval_arith] THEN REAL_ARITH_TAC);;
+   REWRITE_TAC[IA] THEN REAL_ARITH_TAC);;
 
 let bound_neg_low_trans = prove(`p1 - x * p2 <= e ==>
-				  interval_arith a (&0, p1) /\
-				  interval_arith p2 (&0, b) /\
+				  IA a (&0, p1) /\
+				  IA p2 (&0, b) /\
 				  &0 <= x /\
 				  x * b <= n /\
 				  r <= a - n
 				  ==> r <= e`, 
-   REWRITE_TAC[interval_arith] THEN REPEAT STRIP_TAC THEN
+   REWRITE_TAC[IA] THEN REPEAT STRIP_TAC THEN
      MATCH_MP_TAC REAL_LE_TRANS THEN EXISTS_TAC `a - n:real` THEN ASM_REWRITE_TAC[] THEN
      MATCH_MP_TAC REAL_LE_TRANS THEN EXISTS_TAC `p1 - x * p2:real` THEN ASM_REWRITE_TAC[] THEN
      REWRITE_TAC[real_sub] THEN MATCH_MP_TAC REAL_LE_ADD2 THEN ASM_REWRITE_TAC[REAL_LE_NEG2] THEN
@@ -81,13 +81,13 @@ let bound_neg_low_trans = prove(`p1 - x * p2 <= e ==>
      MATCH_MP_TAC REAL_LE_MUL2 THEN ASM_REWRITE_TAC[REAL_LE_REFL]);;
 
 let bound_neg_high_trans = prove(`e <= p1 - x * p2 ==>
-				   interval_arith p1 (&0, a) /\
-				   interval_arith b (&0, p2) /\
+				   IA p1 (&0, a) /\
+				   IA b (&0, p2) /\
 				   &0 <= x /\
 				   n <= x * b /\
 				   a - n <= r
 				   ==> e <= r`, 
-   REWRITE_TAC[interval_arith] THEN REPEAT STRIP_TAC THEN
+   REWRITE_TAC[IA] THEN REPEAT STRIP_TAC THEN
      MATCH_MP_TAC REAL_LE_TRANS THEN EXISTS_TAC `a - n:real` THEN ASM_REWRITE_TAC[] THEN
      MATCH_MP_TAC REAL_LE_TRANS THEN EXISTS_TAC `p1 - x * p2:real` THEN ASM_REWRITE_TAC[] THEN
      REWRITE_TAC[real_sub] THEN MATCH_MP_TAC REAL_LE_ADD2 THEN ASM_REWRITE_TAC[REAL_LE_NEG2] THEN
@@ -227,8 +227,8 @@ let mk_exp_neg_upper pp =
 let float_exp_pos_low_raw =
   let exp_table = Array.init 21 mk_exp_pos_lower in
   let pos_lemma = (th_rule o prove)
-    (`&0 <= x ==> interval_arith x (&0, x)`,
-     REWRITE_TAC[interval_arith] THEN REAL_ARITH_TAC) in
+    (`&0 <= x ==> IA x (&0, x)`,
+     REWRITE_TAC[IA] THEN REAL_ARITH_TAC) in
     fun pp x_tm ->
       let bound_th, cs1 = exp_table.(pp) in
       let pp = pp + 1 in

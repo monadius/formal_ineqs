@@ -44,15 +44,15 @@ let th_rule = UNDISCH_ALL o PURE_REWRITE_RULE[real_zero] o
 
 
 let halfatn_pos_hi_th = (th_rule o prove)
-  (`interval_arith x (real_zero, t) /\
+  (`IA x (real_zero, t) /\
      a <= t * t /\
      b <= &1 + a /\
      c <= sqrt b /\
      float_num F n1 e1 <= c + &1 /\
      (n1 = 0 <=> F) /\
      t / (float_num F n1 e1) <= hi
-     ==> interval_arith (halfatn x) (real_zero, hi)`,
-   REWRITE_TAC[real_zero; interval_arith] THEN REPEAT STRIP_TAC THENL [
+     ==> IA (halfatn x) (real_zero, hi)`,
+   REWRITE_TAC[real_zero; IA] THEN REPEAT STRIP_TAC THENL [
      MATCH_MP_TAC halfatn_pos THEN ASM_REWRITE_TAC[];
      ALL_TAC
    ] THEN
@@ -74,14 +74,14 @@ let halfatn_pos_hi_th = (th_rule o prove)
      ASM_REWRITE_TAC[REAL_LE_LADD; REAL_POW_2]);;
 
 let halfatn_pos_lo_th = (th_rule o prove)
-  (`interval_arith t (real_zero, x) /\
+  (`IA t (real_zero, x) /\
      t * t <= a /\
      &1 + a <= b /\
      sqrt b <= c /\
      c + &1 <= r /\
      float_num F n e <= t / r
-     ==> interval_arith (float_num F n e) (real_zero, halfatn x)`,
-   REWRITE_TAC[real_zero; interval_arith; FLOAT_F_POS] THEN REPEAT STRIP_TAC THEN
+     ==> IA (float_num F n e) (real_zero, halfatn x)`,
+   REWRITE_TAC[real_zero; IA; FLOAT_F_POS] THEN REPEAT STRIP_TAC THEN
      MATCH_MP_TAC REAL_LE_TRANS THEN EXISTS_TAC `halfatn t` THEN
      ASM_SIMP_TAC[halfatn_mono] THEN
      MATCH_MP_TAC REAL_LE_TRANS THEN EXISTS_TAC `t / r` THEN
@@ -131,11 +131,11 @@ let atn_neg_low = (th_rule o prove)
      REWRITE_TAC[ATN_NEG] THEN REAL_ARITH_TAC);;
 
 let atn_interval_th = (th_rule o prove)
-  (`interval_arith x (a, b) /\
+  (`IA x (a, b) /\
      lo <= atn a /\
      atn b <= hi
-     ==> interval_arith (atn x) (lo, hi)`,
-   REWRITE_TAC[interval_arith] THEN REPEAT STRIP_TAC THENL [
+     ==> IA (atn x) (lo, hi)`,
+   REWRITE_TAC[IA] THEN REPEAT STRIP_TAC THENL [
      MATCH_MP_TAC REAL_LE_TRANS THEN EXISTS_TAC `atn a` THEN
        ASM_REWRITE_TAC[ATN_MONO_LE_EQ];
      MATCH_MP_TAC REAL_LE_TRANS THEN EXISTS_TAC `atn b` THEN
@@ -146,17 +146,17 @@ let bound_high_transformation = (PURE_REWRITE_RULE[SYM float16_eq] o
 				   GEN_REWRITE_RULE (RAND_CONV o ONCE_DEPTH_CONV) [SYM float1_eq] o
 				   prove)
   (`(&0 <= t /\ t < &1 ==> atn t <= t * (p1 - t pow 2 * p2)) ==>
-     interval_arith (halfatn4 x) (&0, t) /\
+     IA (halfatn4 x) (&0, t) /\
      (t < &1 <=> T) /\
-     interval_arith p1 (&0, a) /\
-     interval_arith b (&0, p2) /\
-     interval_arith m (&0, t pow 2) /\
+     IA p1 (&0, a) /\
+     IA b (&0, p2) /\
+     IA m (&0, t pow 2) /\
      n <= m * b /\
      a - n <= c /\
      t * c <= r /\
      &16 * r <= hi
      ==> atn x <= hi`,
-   REWRITE_TAC[interval_arith; halfatn4_pos_eq] THEN REPEAT STRIP_TAC THEN
+   REWRITE_TAC[IA; halfatn4_pos_eq] THEN REPEAT STRIP_TAC THEN
      SUBGOAL_THEN `&0 <= t` ASSUME_TAC THENL [
        MATCH_MP_TAC REAL_LE_TRANS THEN EXISTS_TAC `halfatn4 x` THEN ASM_REWRITE_TAC[halfatn4_pos_eq];
        ALL_TAC
@@ -177,17 +177,17 @@ let bound_low_transformation = (PURE_REWRITE_RULE[SYM float16_eq] o
 				  GEN_REWRITE_RULE (RAND_CONV o ONCE_DEPTH_CONV) [SYM float1_eq] o
 				  prove)
   (`(&0 <= t /\ t < &1 ==> t * (p1 - t pow 2 * p2) <= atn t) ==>
-     interval_arith t (&0, halfatn4 x) /\
+     IA t (&0, halfatn4 x) /\
      (t < &1 <=> T) /\
-     interval_arith a (&0, p1) /\
-     interval_arith p2 (&0, b) /\
-     interval_arith (t pow 2) (&0, m) /\
+     IA a (&0, p1) /\
+     IA p2 (&0, b) /\
+     IA (t pow 2) (&0, m) /\
      m * b <= n /\
      c <= a - n /\
      r <= t * c /\
      lo <= &16 * r
      ==> lo <= atn x`,
-   REWRITE_TAC[interval_arith] THEN REPEAT STRIP_TAC THEN
+   REWRITE_TAC[IA] THEN REPEAT STRIP_TAC THEN
      ONCE_REWRITE_TAC[atn_halfatn4] THEN
      MATCH_MP_TAC REAL_LE_TRANS THEN EXISTS_TAC `&16 * r` THEN ASM_REWRITE_TAC[] THEN
      MATCH_MP_TAC REAL_LE_LMUL THEN REWRITE_TAC[REAL_ARITH `&0 <= &16`] THEN
@@ -201,22 +201,22 @@ let bound_low_transformation = (PURE_REWRITE_RULE[SYM float16_eq] o
      MATCH_MP_TAC REAL_LE_MUL2 THEN ASM_REWRITE_TAC[]);;
 
 let atn_low_trivial = (th_rule o PURE_REWRITE_RULE[SYM float0_eq] o prove)
-  (`interval_arith t (real_zero, halfatn4 x) ==> &0 <= atn x`,
-   REWRITE_TAC[interval_arith; real_zero] THEN
+  (`IA t (real_zero, halfatn4 x) ==> &0 <= atn x`,
+   REWRITE_TAC[IA; real_zero] THEN
      DISCH_THEN (MP_TAC o MATCH_MP REAL_LE_TRANS) THEN
      REWRITE_TAC[halfatn4_pos_eq; ATN_POS_LE]);;
 
 let interval_pos_th = prove
-  (`interval_arith (float_num F n e) (&0, float_num F n e)`,
-   REWRITE_TAC[interval_arith; FLOAT_F_POS; REAL_LE_REFL]);;
+  (`IA (float_num F n e) (&0, float_num F n e)`,
+   REWRITE_TAC[IA; FLOAT_F_POS; REAL_LE_REFL]);;
 
 (* ---------------------------------- *)
 (* halfatn, halfatn4                  *)
 (* ---------------------------------- *)
 
-(* x_th = |- interval_arith x (&0, t) *)
+(* x_th = |- IA x (&0, t) *)
 let eval_halfatn_pos_hi pp x_th =
-  let x_tm, bounds = dest_interval_arith (concl x_th) in
+  let x_tm, bounds = dest_IA (concl x_th) in
   let t_tm = rand bounds in
   let tt_th = float_mul_lo pp t_tm t_tm in
   let a_tm = lhand (concl tt_th) in
@@ -244,9 +244,9 @@ let eval_halfatn_pos_hi pp x_th =
     itlist MY_PROVE_HYP [tt_th; a1_th; sqrt_th; c1_th; n1_not0; div_th; x_th] th0;;
 
 
-(* x_th = |- interval_arith t (&0, x) *)
+(* x_th = |- IA t (&0, x) *)
 let eval_halfatn_pos_lo pp x_th =
-  let t_tm, bounds = dest_interval_arith (concl x_th) in
+  let t_tm, bounds = dest_IA (concl x_th) in
   let x_tm = rand bounds in
   let tt_th = float_mul_hi pp t_tm t_tm in
   let a_tm = rand (concl tt_th) in
@@ -268,7 +268,7 @@ let eval_halfatn_pos_lo pp x_th =
 		 n_tm, n_var_num; e_tm, e_var_num] halfatn_pos_lo_th in
     itlist MY_PROVE_HYP [tt_th; a1_th; sqrt_th; c1_th; div_th; x_th] th0;;
 
-(* x_th = |- interval_arith x (&0, t) *)
+(* x_th = |- IA x (&0, t) *)
 let eval_halfatn4_pos_hi pp x_th =
   let x_tm = (rand o rator o concl) x_th in
   let f = eval_halfatn_pos_hi pp in
@@ -277,7 +277,7 @@ let eval_halfatn4_pos_hi pp x_th =
   let ltm, bounds = dest_comb (concl th0) in
     EQ_MP (AP_THM (AP_TERM (rator ltm) eq_th) bounds) th0;;
 
-(* x_th = |- interval_arith t (&0, x) *)
+(* x_th = |- IA t (&0, x) *)
 let eval_halfatn4_pos_lo pp x_th =
   let x_tm = (rand o rand o concl) x_th in
   let f = eval_halfatn_pos_lo pp in
@@ -345,7 +345,7 @@ let mk_atn_lower pp =
   let bound_th = RULE2 (MATCH_MP bound_low_transformation bound_th1) in
     bound_th, cs1, cs2;;
 
-(* x_th = |- interval_arith x (&0, x)   *)
+(* x_th = |- IA x (&0, x)   *)
 let float_atn_pos_high =
   let atn_upper_table = Array.init 21 mk_atn_upper in
     fun pp x_tm x_th ->
@@ -378,7 +378,7 @@ let float_atn_pos_high =
 	    itlist MY_PROVE_HYP [p1_high; p2_low; t_pow2_low; n_le_mb; an_le_c; 
 				 tc_le_r; r16_le_hi; cmp_1; h4] th0;;
 
-(* x_th = |- interval_arith x (&0, x)   *)
+(* x_th = |- IA x (&0, x)   *)
 let float_atn_pos_low =
   let atn_lower_table = Array.init 21 mk_atn_lower in
     fun pp x_tm x_th ->
@@ -454,7 +454,7 @@ let float_atn_lo pp x_tm =
 (* ---------------------------------- *)
 
 let float_interval_atn pp x_th =
-  let x_tm, bounds = dest_interval_arith (concl x_th) in
+  let x_tm, bounds = dest_IA (concl x_th) in
   let ltm, b_tm = dest_comb bounds in
   let a_tm = rand ltm in
   let lo_th = float_atn_lo pp a_tm and

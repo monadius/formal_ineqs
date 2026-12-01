@@ -18,7 +18,7 @@ module type Float_pow_sig =
     val float_pow_hi : int -> int -> term -> thm
     (* pp -> n -> x_tm -> |- r <= x pow n *)
     val float_pow_lo : int -> int -> term -> thm
-    (* pp -> n -> x_th -> |- interval_arith (x pow n) (lo, hi) *)
+    (* pp -> n -> x_th -> |- IA (x pow n) (lo, hi) *)
     val float_interval_pow : int -> int -> thm -> thm
   end;;
 
@@ -345,28 +345,28 @@ let float_pow_lo pp n x_tm =
 (* ------------------------------------------------ *)
 
 let float_interval_pow0 = (th_rule o PURE_REWRITE_RULE[float_eq 1] o prove)
-  (`interval_arith (x pow 0) (&1, &1)`,
-   REWRITE_TAC[real_pow; interval_arith; REAL_LE_REFL]);;
+  (`IA (x pow 0) (&1, &1)`,
+   REWRITE_TAC[real_pow; IA; REAL_LE_REFL]);;
 
 let float_interval_pow1 = (th_rule o prove)
-  (`interval_arith x (lo, hi) ==>
-     interval_arith (x pow 1) (lo, hi)`,
-   REWRITE_TAC[REAL_POW_1; interval_arith]);;
+  (`IA x (lo, hi) ==>
+     IA (x pow 1) (lo, hi)`,
+   REWRITE_TAC[REAL_POW_1; IA]);;
 
 let float_interval_pow_ft = (th_rule o PURE_REWRITE_RULE[float_eq 0] o prove)
-  (`(n = 0 <=> F) /\ interval_arith x (float_num F n1 e1, float_num T n2 e2)
-     ==> interval_arith (x pow n) (&0, &0)`,
+  (`(n = 0 <=> F) /\ IA x (float_num F n1 e1, float_num T n2 e2)
+     ==> IA (x pow n) (&0, &0)`,
    STRIP_TAC THEN
      POP_ASSUM (ASSUME_TAC o MATCH_MP FLOAT_INTERVAL_FT_IMP_0) THEN
-     ASM_REWRITE_TAC[REAL_POW_ZERO; interval_arith; REAL_LE_REFL]);;
+     ASM_REWRITE_TAC[REAL_POW_ZERO; IA; REAL_LE_REFL]);;
 
 let float_interval_pow_odd = (th_rule o prove)
-  (`interval_arith x (low, high) /\
+  (`IA x (low, high) /\
      (EVEN n <=> F) /\
      high pow n <= hi /\
      lo <= low pow n
-     ==> interval_arith (x pow n) (lo, hi)`,
-   REWRITE_TAC[NOT_EVEN; interval_arith] THEN STRIP_TAC THEN
+     ==> IA (x pow n) (lo, hi)`,
+   REWRITE_TAC[NOT_EVEN; IA] THEN STRIP_TAC THEN
      CONJ_TAC THENL [
        MATCH_MP_TAC REAL_LE_TRANS THEN
 	 EXISTS_TAC `low pow n` THEN ASM_REWRITE_TAC[] THEN
@@ -377,11 +377,11 @@ let float_interval_pow_odd = (th_rule o prove)
      ]);;
 
 let float_interval_pow_ff = (th_rule o prove)
-  (`interval_arith x (float_num F n1 e1, float_num F n2 e2) /\
+  (`IA x (float_num F n1 e1, float_num F n2 e2) /\
      float_num F n2 e2 pow n <= hi /\
      lo <= float_num F n1 e1 pow n
-     ==> interval_arith (x pow n) (lo, hi)`,
-   REWRITE_TAC[interval_arith] THEN STRIP_TAC THEN
+     ==> IA (x pow n) (lo, hi)`,
+   REWRITE_TAC[IA] THEN STRIP_TAC THEN
      CONJ_TAC THENL [
        MATCH_MP_TAC REAL_LE_TRANS THEN
 	 EXISTS_TAC `float_num F n1 e1 pow n` THEN ASM_REWRITE_TAC[] THEN
@@ -396,13 +396,13 @@ let float_interval_pow_ff = (th_rule o prove)
      ]);;
 
 let float_interval_pow_even_tt = (th_rule o prove)
-  (`interval_arith x (float_num T n1 e1, float_num T n2 e2) /\
+  (`IA x (float_num T n1 e1, float_num T n2 e2) /\
      (EVEN n <=> T) /\
      float_num F n1 e1 pow n <= hi /\
      lo <= float_num F n2 e2 pow n
-     ==> interval_arith (x pow n) (lo, hi)`,
+     ==> IA (x pow n) (lo, hi)`,
    MP_TAC ((GSYM o SPEC `F`) FLOAT_NEG) THEN SIMP_TAC[] THEN DISCH_TAC THEN
-     REWRITE_TAC[interval_arith] THEN STRIP_TAC THEN
+     REWRITE_TAC[IA] THEN STRIP_TAC THEN
      SUBGOAL_THEN `x pow n = (--x) pow n` (fun th -> REWRITE_TAC[th]) THENL [
        ASM_REWRITE_TAC[REAL_POW_NEG];
        ALL_TAC
@@ -423,13 +423,13 @@ let float_interval_pow_even_tt = (th_rule o prove)
      ]);;
 
 let float_interval_pow_even_tf = (th_rule o PURE_REWRITE_RULE[float_eq 0] o prove)
-  (`interval_arith x (float_num T n1 e1, float_num F n2 e2) /\
+  (`IA x (float_num T n1 e1, float_num F n2 e2) /\
      (EVEN n <=> T) /\
      max (float_num F n1 e1) (float_num F n2 e2) = t /\
       t pow n <= hi
-      ==> interval_arith (x pow n) (&0, hi)`,
+      ==> IA (x pow n) (&0, hi)`,
    MP_TAC ((GSYM o SPEC `F`) FLOAT_NEG) THEN SIMP_TAC[] THEN DISCH_TAC THEN
-     REWRITE_TAC[interval_arith; EVEN_EXISTS] THEN STRIP_TAC THEN
+     REWRITE_TAC[IA; EVEN_EXISTS] THEN STRIP_TAC THEN
      CONJ_TAC THENL [
        ASM_REWRITE_TAC[FLOAT_0] THEN
 	 ONCE_REWRITE_TAC[MULT_SYM] THEN REWRITE_TAC[GSYM REAL_POW_POW] THEN
@@ -520,7 +520,7 @@ end;;
 
 (*
 let mk_test p_tm =
-  let tm = mk_comb (`interval_arith z`, p_tm) in
+  let tm = mk_comb (`IA z`, p_tm) in
     REWRITE_RULE[FLOAT_NEG] (RULE (ASSUME tm));;
 
 let i1 = mk_test `&1, &2`;;

@@ -18,15 +18,15 @@ prioritize_real();;
 
 (*******************************)
 (* The main definition *)
-let interval_arith = 
-	new_definition `interval_arith (x:real) (lo, hi) <=> lo <= x /\ x <= hi`;;
+let IA = 
+	new_definition `IA (x:real) (lo, hi) <=> lo <= x /\ x <= hi`;;
 
 (* Additional definitions *)
 let bounded_on = new_definition `bounded_on f s f_bounds <=>
-	!x. x IN s ==> interval_arith (f x) f_bounds`;;
+	!x. x IN s ==> IA (f x) f_bounds`;;
 
 let bounded_on_int = new_definition `bounded_on_int f int f_bounds <=>
-	!x. interval_arith x int ==> interval_arith (f x) f_bounds`;;
+	!x. IA x int ==> IA (f x) f_bounds`;;
 	
 let iabs = new_definition `iabs (x_lo, x_hi) = max x_hi (-- x_lo)`;;
 let interval_not_zero = new_definition `interval_not_zero (lo, hi) <=> &0 < lo \/ hi < &0`;;
@@ -37,20 +37,20 @@ let interval_gt = new_definition `interval_gt f (lo, hi) <=> f < lo`;;
 
 (********************************)
 (* Lemmas *)
-let CONST_INTERVAL = prove(`!x. interval_arith x (x,x)`,
-                           REWRITE_TAC[interval_arith; REAL_LE_REFL]);;
+let CONST_INTERVAL = prove(`!x. IA x (x,x)`,
+                           REWRITE_TAC[IA; REAL_LE_REFL]);;
 
-let APPROX_INTERVAL = (GEN_ALL o prove)(`(a <= lo /\ hi <= b) /\ interval_arith x (lo, hi)
-                              ==> interval_arith x (a,b)`,
-   REWRITE_TAC[interval_arith] THEN REAL_ARITH_TAC);;
+let APPROX_INTERVAL = (GEN_ALL o prove)(`(a <= lo /\ hi <= b) /\ IA x (lo, hi)
+                              ==> IA x (a,b)`,
+   REWRITE_TAC[IA] THEN REAL_ARITH_TAC);;
 
-let INTERVAL_NEG = (GEN_ALL o prove)(`interval_arith x (a, b) ==>
-                           interval_arith (--x) (--b, --a)`,
-                         REWRITE_TAC[interval_arith] THEN REAL_ARITH_TAC);;
+let INTERVAL_NEG = (GEN_ALL o prove)(`IA x (a, b) ==>
+                           IA (--x) (--b, --a)`,
+                         REWRITE_TAC[IA] THEN REAL_ARITH_TAC);;
 
-let INTERVAL_NEG_EQ = prove(`!x a b. interval_arith (--x) (--b, --a) <=>
-			      interval_arith x (a, b)`,
-			    REWRITE_TAC[interval_arith] THEN REAL_ARITH_TAC);;
+let INTERVAL_NEG_EQ = prove(`!x a b. IA (--x) (--b, --a) <=>
+			      IA x (a, b)`,
+			    REWRITE_TAC[IA] THEN REAL_ARITH_TAC);;
 					
 						 
 
@@ -58,9 +58,9 @@ let INTERVAL_NEG_EQ = prove(`!x a b. interval_arith (--x) (--b, --a) <=>
 (* Conversions *)		
 open Misc_vars;;
 				 
-let interval_tm = `interval_arith`;;
+let interval_tm = `IA`;;
 
-let dest_interval_arith tm =
+let dest_IA tm =
   let lhs, int_tm = dest_comb tm in
     rand lhs, int_tm;;
 

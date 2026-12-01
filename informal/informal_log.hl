@@ -86,9 +86,9 @@ let x_tm, y_tm, z_tm, r_tm =
 
 let i1_th, i2_th, i3_th =
   let mk = (PURE_REWRITE_RULE[GSYM Float_theory.FLOAT_NEG_T] o More_float.RULE o ASSUME) in
-    mk `interval_arith y (&10, &20)`,
-    mk `interval_arith z (&13, &14)`,
-    mk `interval_arith u (-- &1, &1)`;;
+    mk `IA y (&10, &20)`,
+    mk `IA z (&13, &14)`,
+    mk `IA u (-- &1, &1)`;;
 
 
 let pp = 3;;

@@ -274,13 +274,13 @@ let eval_interval_fun_list pp (f_list, refs) vars =
 
 (* Approximate the bounds of the given interval with floating point numbers *)
 let interval_to_float_interval =
-  let th = (UNDISCH_ALL o prove)(`interval_arith x (lo, hi) ==> 
-				   interval_arith lo (a, y) ==>
-				   interval_arith hi (z, b)
-				   ==> interval_arith x (a, b)`,
-				 REWRITE_TAC[interval_arith] THEN REAL_ARITH_TAC) in
+  let th = (UNDISCH_ALL o prove)(`IA x (lo, hi) ==> 
+				   IA lo (a, y) ==>
+				   IA hi (z, b)
+				   ==> IA x (a, b)`,
+				 REWRITE_TAC[IA] THEN REAL_ARITH_TAC) in
     fun pp int_th ->
-      let x_tm, bounds = dest_interval_arith (concl int_th) in
+      let x_tm, bounds = dest_IA (concl int_th) in
       let lo, hi = dest_pair bounds in
       let f_lo = build_interval_fun lo and
 	  f_hi = build_interval_fun hi in
@@ -296,7 +296,7 @@ let interval_to_float_interval =
 
 (* Adds a new constant approximation to the table of constants *)
 let add_constant_interval int_th =
-  let c_tm, _ = dest_interval_arith (concl int_th) in
+  let c_tm, _ = dest_IA (concl int_th) in
   let _ = assert_msg (is_const c_tm, "add_constant_interval: not a constant") in
   let th = interval_to_float_interval 20 int_th in
   let approx_array = Array.init 20 (fun i -> float_interval_round i th) in

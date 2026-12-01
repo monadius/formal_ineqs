@@ -259,10 +259,10 @@ let MK_M_TAYLOR_ADD' = (MY_RULE_NUM o prove)
   (`m_cell_domain domain (y:real^N) w ==>
      diff2c_domain domain f ==>
      diff2c_domain domain g ==>
-     interval_arith (f y + g y) bounds ==>
-     all_n 1 d_bounds_list (\i int. interval_arith (partial i f y + partial i g y) int) ==>
+     IA (f y + g y) bounds ==>
+     all_n 1 d_bounds_list (\i int. IA (partial i f y + partial i g y) int) ==>
      (!x. x IN interval [domain] ==> all_n 1 dd_bounds_list (\i list_i. all_n 1 list_i 
-			       (\j int. interval_arith (partial2 j i f x + partial2 j i g x) int))) ==>
+			       (\j int. IA (partial2 j i f x + partial2 j i g x) int))) ==>
      m_taylor_interval (\x. f x + g x) domain y w bounds d_bounds_list dd_bounds_list`,
    REWRITE_TAC[m_taylor_interval; m_lin_approx; second_bounded] THEN 
      REPEAT DISCH_TAC THEN
@@ -297,18 +297,18 @@ let MK_M_TAYLOR_ADD' = (MY_RULE_NUM o prove)
 (*************************)
 
 
-let add_partial_lemma' = prove(`interval_arith (partial i f (x:real^N) + partial i g x) int <=>
-				 (\i int. interval_arith (partial i f x + partial i g x) int) i int`,
+let add_partial_lemma' = prove(`IA (partial i f (x:real^N) + partial i g x) int <=>
+				 (\i int. IA (partial i f x + partial i g x) int) i int`,
 			       REWRITE_TAC[]);;
 
-let add_second_lemma' = prove(`interval_arith (partial2 j i f (x:real^N) + partial2 j i g x) int <=>
-			 (\j int. interval_arith (partial2 j i f x + partial2 j i g x) int) j int`,
+let add_second_lemma' = prove(`IA (partial2 j i f (x:real^N) + partial2 j i g x) int <=>
+			 (\j int. IA (partial2 j i f x + partial2 j i g x) int) j int`,
 			       REWRITE_TAC[]);;
 
 let add_second_lemma'' = (NUMERALS_TO_NUM o prove)(`all_n 1 list 
-		(\j int. interval_arith (partial2 j i f (x:real^N) + partial2 j i g x) int) <=>
+		(\j int. IA (partial2 j i f (x:real^N) + partial2 j i g x) int) <=>
 		(\i list. all_n 1 list 
-		   (\j int. interval_arith (partial2 j i f x + partial2 j i g x) int)) i list`,
+		   (\j int. IA (partial2 j i f x + partial2 j i g x) int)) i list`,
 			       REWRITE_TAC[]);;
 
 
@@ -399,10 +399,10 @@ let MK_M_TAYLOR_SUB' = (MY_RULE_NUM o prove)
   (`m_cell_domain domain (y:real^N) w ==>
      diff2c_domain domain f ==>
      diff2c_domain domain g ==>
-     interval_arith (f y - g y) bounds ==>
-     all_n 1 d_bounds_list (\i int. interval_arith (partial i f y - partial i g y) int) ==>
+     IA (f y - g y) bounds ==>
+     all_n 1 d_bounds_list (\i int. IA (partial i f y - partial i g y) int) ==>
      (!x. x IN interval [domain] ==> all_n 1 dd_bounds_list (\i list_i. all_n 1 list_i 
-			       (\j int. interval_arith (partial2 j i f x - partial2 j i g x) int))) ==>
+			       (\j int. IA (partial2 j i f x - partial2 j i g x) int))) ==>
      m_taylor_interval (\x. f x - g x) domain y w bounds d_bounds_list dd_bounds_list`,
    REWRITE_TAC[m_taylor_interval; m_lin_approx; second_bounded] THEN 
      REPEAT DISCH_TAC THEN
@@ -437,18 +437,18 @@ let MK_M_TAYLOR_SUB' = (MY_RULE_NUM o prove)
 (*************************)
 
 
-let sub_partial_lemma' = prove(`interval_arith (partial i f (x:real^N) - partial i g x) int <=>
-				 (\i int. interval_arith (partial i f x - partial i g x) int) i int`,
+let sub_partial_lemma' = prove(`IA (partial i f (x:real^N) - partial i g x) int <=>
+				 (\i int. IA (partial i f x - partial i g x) int) i int`,
 			       REWRITE_TAC[]);;
 
-let sub_second_lemma' = prove(`interval_arith (partial2 j i f (x:real^N) - partial2 j i g x) int <=>
-			 (\j int. interval_arith (partial2 j i f x - partial2 j i g x) int) j int`,
+let sub_second_lemma' = prove(`IA (partial2 j i f (x:real^N) - partial2 j i g x) int <=>
+			 (\j int. IA (partial2 j i f x - partial2 j i g x) int) j int`,
 			       REWRITE_TAC[]);;
 
 let sub_second_lemma'' = (NUMERALS_TO_NUM o prove)(`all_n 1 list 
-		(\j int. interval_arith (partial2 j i f (x:real^N) - partial2 j i g x) int) <=>
+		(\j int. IA (partial2 j i f (x:real^N) - partial2 j i g x) int) <=>
 		(\i list. all_n 1 list 
-		   (\j int. interval_arith (partial2 j i f x - partial2 j i g x) int)) i list`,
+		   (\j int. IA (partial2 j i f x - partial2 j i g x) int)) i list`,
 			       REWRITE_TAC[]);;
 
 
@@ -541,10 +541,10 @@ let MK_M_TAYLOR_MUL' = (MY_RULE_NUM o prove)
   (`m_cell_domain domain (y:real^N) w ==>
      diff2c_domain domain f ==>
      diff2c_domain domain g ==>
-     interval_arith (f y * g y) bounds ==>
-     all_n 1 d_bounds_list (\i int. interval_arith (partial i f y * g y + f y * partial i g y) int) ==>
+     IA (f y * g y) bounds ==>
+     all_n 1 d_bounds_list (\i int. IA (partial i f y * g y + f y * partial i g y) int) ==>
      (!x. x IN interval [domain] ==> all_n 1 dd_bounds_list (\i list_i. all_n 1 list_i 
-	(\j int. interval_arith ((partial2 j i f x * g x + partial i f x * partial j g x) +
+	(\j int. IA ((partial2 j i f x * g x + partial i f x * partial j g x) +
 				partial j f x * partial i g x + f x * partial2 j i g x) int))) ==>
      m_taylor_interval (\x. f x * g x) domain y w bounds d_bounds_list dd_bounds_list`,
    REWRITE_TAC[m_taylor_interval; m_lin_approx; second_bounded] THEN 
@@ -579,23 +579,23 @@ let MK_M_TAYLOR_MUL' = (MY_RULE_NUM o prove)
 
 
 let mul_partial_lemma' = 
-  prove(`interval_arith (partial i f (y:real^N) * g y + f y * partial i g y) int <=>
-	  (\i int. interval_arith (partial i f y * g y + f y * partial i g y) int) i int`,
+  prove(`IA (partial i f (y:real^N) * g y + f y * partial i g y) int <=>
+	  (\i int. IA (partial i f y * g y + f y * partial i g y) int) i int`,
 	REWRITE_TAC[]);;
 
 let mul_second_lemma' = 
-  prove(`interval_arith ((partial2 j i f x * g (x:real^N) + partial i f x * partial j g x) +
+  prove(`IA ((partial2 j i f x * g (x:real^N) + partial i f x * partial j g x) +
 				partial j f x * partial i g x + f x * partial2 j i g x) int <=>
-	  (\j int. interval_arith ((partial2 j i f x * g x + partial i f x * partial j g x) +
+	  (\j int. IA ((partial2 j i f x * g x + partial i f x * partial j g x) +
 				partial j f x * partial i g x + f x * partial2 j i g x) int) j int`,
 	REWRITE_TAC[]);;
 
 
 let mul_second_lemma'' = (NUMERALS_TO_NUM o prove)
-  (`all_n 1 list (\j int. interval_arith ((partial2 j i f x * g x + partial i f x * partial j g x) +
+  (`all_n 1 list (\j int. IA ((partial2 j i f x * g x + partial i f x * partial j g x) +
 		partial j f x * partial i g x + f (x:real^N) * partial2 j i g x) int) <=>
      (\i list. all_n 1 list 
-	(\j int. interval_arith ((partial2 j i f x * g x + partial i f x * partial j g x) +
+	(\j int. IA ((partial2 j i f x * g x + partial i f x * partial j g x) +
 				   partial j f x * partial i g x + f x * partial2 j i g x) int)) i list`,
 			       REWRITE_TAC[]);;
 
@@ -727,10 +727,10 @@ let all_n1_raw = (GEN_REWRITE_RULE (RAND_CONV o DEPTH_CONV) [SYM num1_eq] o REFL
 let MK_M_TAYLOR_NEG' = (MY_RULE_FLOAT o prove)
   (`m_cell_domain domain (y:real^N) w ==>
      diff2c_domain domain f ==>
-     interval_arith (-- (f y)) bounds ==>
-     all_n 1 d_bounds_list (\i int. interval_arith (-- partial i f y) int) ==>
+     IA (-- (f y)) bounds ==>
+     all_n 1 d_bounds_list (\i int. IA (-- partial i f y) int) ==>
      (!x. x IN interval [domain] ==> all_n 1 dd_bounds_list (\i list_i. all_n 1 list_i 
-	(\j int. interval_arith (-- partial2 j i f x) int))) ==>
+	(\j int. IA (-- partial2 j i f x) int))) ==>
      m_taylor_interval (\x. -- (f x)) domain y w bounds d_bounds_list dd_bounds_list`,
    REWRITE_TAC[m_taylor_interval; m_lin_approx; second_bounded] THEN 
      REPEAT DISCH_TAC THEN
@@ -763,7 +763,7 @@ let MK_M_TAYLOR_NEG' = (MY_RULE_FLOAT o prove)
 
 let MK_M_TAYLOR_ABS_POS' = (MY_RULE_FLOAT o prove)
   (`m_taylor_interval f domain (y:real^N) w bounds d_bounds_list dd_bounds_list ==>
-     (!x. x IN interval [domain] ==> interval_arith (f x) f_bounds) ==>
+     (!x. x IN interval [domain] ==> IA (f x) f_bounds) ==>
      interval_pos f_bounds ==>
      m_taylor_interval (\x. abs (f x)) domain y w bounds d_bounds_list dd_bounds_list`,
    REWRITE_TAC[m_taylor_interval; m_lin_approx; second_bounded; ETA_AX] THEN
@@ -771,7 +771,7 @@ let MK_M_TAYLOR_ABS_POS' = (MY_RULE_FLOAT o prove)
      SUBGOAL_THEN `!x:real^N. x IN interval [domain] ==> &0 < f x` ASSUME_TAC THENL
      [
        GEN_TAC THEN DISCH_TAC THEN
-	 apply_tac interval_arith_pos THEN
+	 apply_tac IA_pos THEN
 	 EXISTS_TAC `f_bounds:real#real` THEN
 	 ASM_REWRITE_TAC[] THEN
 	 FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[];
@@ -829,7 +829,7 @@ let MK_M_TAYLOR_ABS_POS' = (MY_RULE_FLOAT o prove)
 
 let MK_M_TAYLOR_ABS_NEG' = (MY_RULE_FLOAT o prove)
   (`m_taylor_interval (\x. --f x) domain (y:real^N) w bounds d_bounds_list dd_bounds_list ==>
-     (!x. x IN interval [domain] ==> interval_arith (f x) f_bounds) ==>
+     (!x. x IN interval [domain] ==> IA (f x) f_bounds) ==>
      interval_neg f_bounds ==>
      m_taylor_interval (\x. abs (f x)) domain y w bounds d_bounds_list dd_bounds_list`,
    REWRITE_TAC[m_taylor_interval; m_lin_approx; second_bounded; ETA_AX] THEN
@@ -837,7 +837,7 @@ let MK_M_TAYLOR_ABS_NEG' = (MY_RULE_FLOAT o prove)
      SUBGOAL_THEN `!x:real^N. x IN interval [domain] ==> f x < &0` ASSUME_TAC THENL
      [
        GEN_TAC THEN DISCH_TAC THEN
-	 apply_tac interval_arith_neg THEN
+	 apply_tac IA_neg THEN
 	 EXISTS_TAC `f_bounds:real#real` THEN
 	 ASM_REWRITE_TAC[] THEN
 	 FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[];
@@ -926,10 +926,10 @@ let REAL_DIFFERENTIABLE_AT_POW = prove
 let MK_M_TAYLOR_POW = prove
   (`m_cell_domain domain (y:real^N) w ==>
      diff2c_domain domain f ==>
-     interval_arith ((f y) pow k) bounds ==>
-     all_n 1 d_bounds_list (\i int. interval_arith ((&k * (f y) pow (k - 1)) * partial i f y) int) ==>
+     IA ((f y) pow k) bounds ==>
+     all_n 1 d_bounds_list (\i int. IA ((&k * (f y) pow (k - 1)) * partial i f y) int) ==>
      (!x. x IN interval [domain] ==> all_n 1 dd_bounds_list (\i list_i. all_n 1 list_i 
-	(\j int. interval_arith (((&(k * (k - 1)) * f x pow (k - 2)) * partial j f x) 
+	(\j int. IA (((&(k * (k - 1)) * f x pow (k - 2)) * partial j f x) 
 				 * partial i f x + (&k * f x pow (k - 1)) * partial2 j i f x) int))) ==>
      m_taylor_interval (\x. (f x) pow k) domain y w bounds d_bounds_list dd_bounds_list`,
    REWRITE_TAC[m_taylor_interval; m_lin_approx; second_bounded; ETA_AX] THEN
@@ -975,10 +975,10 @@ let MK_M_TAYLOR_POW = prove
 let MK_M_TAYLOR_POW2' = (UNDISCH_ALL o PURE_REWRITE_RULE[all_n1_raw] o prove)
   (`m_cell_domain domain (y:real^N) w ==>
      diff2c_domain domain f ==>
-     interval_arith ((f y) pow 2) bounds ==>
-     all_n 1 d_bounds_list (\i int. interval_arith ((&2 * f y) * partial i f y) int) ==>
+     IA ((f y) pow 2) bounds ==>
+     all_n 1 d_bounds_list (\i int. IA ((&2 * f y) * partial i f y) int) ==>
      (!x. x IN interval [domain] ==> all_n 1 dd_bounds_list (\i list_i. all_n 1 list_i 
-	(\j int. interval_arith (&2 * (partial j f x * partial i f x 
+	(\j int. IA (&2 * (partial j f x * partial i f x 
 				       + f x * partial2 j i f x)) int))) ==>
      m_taylor_interval (\x. (f x) pow 2) domain y w bounds d_bounds_list dd_bounds_list`,
    REPEAT STRIP_TAC THEN MP_TAC (INST[`2`, `k:num`] MK_M_TAYLOR_POW) THEN
@@ -989,11 +989,11 @@ let MK_M_TAYLOR_POW2' = (UNDISCH_ALL o PURE_REWRITE_RULE[all_n1_raw] o prove)
 let MK_M_TAYLOR_POW' = (UNDISCH_ALL o PURE_REWRITE_RULE[all_n1_raw] o prove)
   (`m_cell_domain domain (y:real^N) w ==>
      diff2c_domain domain f ==>
-     interval_arith (f y * f y pow (k - 1)) bounds ==>
+     IA (f y * f y pow (k - 1)) bounds ==>
      k >= 2 ==>
-     all_n 1 d_bounds_list (\i int. interval_arith ((&k * f y pow (k - 1)) * partial i f y) int) ==>
+     all_n 1 d_bounds_list (\i int. IA ((&k * f y pow (k - 1)) * partial i f y) int) ==>
      (!x. x IN interval [domain] ==> all_n 1 dd_bounds_list (\i list_i. all_n 1 list_i 
-	(\j int. interval_arith ((&k * f x pow (k - 2)) * ((&(k - 1) * partial j f x) * partial i f x
+	(\j int. IA ((&k * f x pow (k - 2)) * ((&(k - 1) * partial j f x) * partial i f x
 							     + f x * partial2 j i f x)) int))) ==>
      m_taylor_interval (\x. (f x) pow k) domain y w bounds d_bounds_list dd_bounds_list`,
    REPEAT STRIP_TAC THEN MP_TAC MK_M_TAYLOR_POW THEN
@@ -1020,13 +1020,13 @@ let MK_M_TAYLOR_POW' = (UNDISCH_ALL o PURE_REWRITE_RULE[all_n1_raw] o prove)
 let MK_M_TAYLOR_INV' = (UNDISCH_ALL o PURE_REWRITE_RULE[float2_eq] o DISCH_ALL o 
 			  MY_RULE_FLOAT o prove)
   (`m_cell_domain domain (y:real^N) w ==>
-     (!x. x IN interval [domain] ==> interval_arith (f x) f_bounds) ==>
+     (!x. x IN interval [domain] ==> IA (f x) f_bounds) ==>
      interval_not_zero f_bounds ==>
      diff2c_domain domain f ==>
-     interval_arith (inv (f y)) bounds ==>
-     all_n 1 d_bounds_list (\i int. interval_arith (--inv (f y * f y) * partial i f y) int) ==>
+     IA (inv (f y)) bounds ==>
+     all_n 1 d_bounds_list (\i int. IA (--inv (f y * f y) * partial i f y) int) ==>
      (!x. x IN interval [domain] ==> all_n 1 dd_bounds_list (\i list_i. all_n 1 list_i 
-	(\j int. interval_arith (((&2 * inv (f x * f x * f x)) * partial j f x) * partial i f x -
+	(\j int. IA (((&2 * inv (f x * f x * f x)) * partial j f x) * partial i f x -
 				   inv (f x * f x) * partial2 j i f x) int))) ==>
      m_taylor_interval (\x. inv (f x)) domain y w bounds d_bounds_list dd_bounds_list`,
    REWRITE_TAC[m_taylor_interval; m_lin_approx; second_bounded; ETA_AX] THEN 
@@ -1044,7 +1044,7 @@ let MK_M_TAYLOR_INV' = (UNDISCH_ALL o PURE_REWRITE_RULE[float2_eq] o DISCH_ALL o
      SUBGOAL_THEN `!x:real^N. x IN interval [domain] ==> ~(f x = &0)` ASSUME_TAC THENL
      [
        GEN_TAC THEN DISCH_TAC THEN
-	 apply_tac interval_arith_not_zero THEN
+	 apply_tac IA_not_zero THEN
 	 EXISTS_TAC `f_bounds:real#real` THEN
 	 ASM_REWRITE_TAC[] THEN
 	 FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[];
@@ -1103,13 +1103,13 @@ let MK_M_TAYLOR_INV' = (UNDISCH_ALL o PURE_REWRITE_RULE[float2_eq] o DISCH_ALL o
 let MK_M_TAYLOR_SQRT' = (UNDISCH_ALL o PURE_REWRITE_RULE[float2_eq; float4_eq] o 
 			   DISCH_ALL o MY_RULE_FLOAT o prove)
   (`m_cell_domain domain (y:real^N) w ==>
-     (!x. x IN interval [domain] ==> interval_arith (f x) f_bounds) ==>
+     (!x. x IN interval [domain] ==> IA (f x) f_bounds) ==>
      interval_pos f_bounds ==>
      diff2c_domain domain f ==>
-     interval_arith (sqrt (f y)) bounds ==>
-     all_n 1 d_bounds_list (\i int. interval_arith (inv (&2 * sqrt (f y)) * partial i f y) int) ==>
+     IA (sqrt (f y)) bounds ==>
+     all_n 1 d_bounds_list (\i int. IA (inv (&2 * sqrt (f y)) * partial i f y) int) ==>
      (!x. x IN interval [domain] ==> all_n 1 dd_bounds_list (\i list_i. all_n 1 list_i 
-	(\j int. interval_arith ((--inv ((&2 * sqrt (f x)) * (&2 * f x)) * partial j f x) * partial i f x +
+	(\j int. IA ((--inv ((&2 * sqrt (f x)) * (&2 * f x)) * partial j f x) * partial i f x +
 				   inv (&2 * sqrt (f x)) * partial2 j i f x) int))) ==>
      m_taylor_interval (\x. sqrt (f x)) domain y w bounds d_bounds_list dd_bounds_list`,
    REWRITE_TAC[m_taylor_interval; m_lin_approx; second_bounded; ETA_AX] THEN
@@ -1127,7 +1127,7 @@ let MK_M_TAYLOR_SQRT' = (UNDISCH_ALL o PURE_REWRITE_RULE[float2_eq; float4_eq] o
      SUBGOAL_THEN `!x:real^N. x IN interval [domain] ==> &0 < f x` ASSUME_TAC THENL
      [
        GEN_TAC THEN DISCH_TAC THEN
-	 apply_tac interval_arith_pos THEN
+	 apply_tac IA_pos THEN
 	 EXISTS_TAC `f_bounds:real#real` THEN
 	 ASM_REWRITE_TAC[] THEN
 	 FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[];
@@ -1193,10 +1193,10 @@ let MK_M_TAYLOR_EXP' = (UNDISCH_ALL o PURE_REWRITE_RULE[float1_eq] o DISCH_ALL o
 			  MY_RULE_FLOAT o prove)
   (`m_cell_domain domain (y:real^N) w ==>
      diff2c_domain domain f ==>
-     interval_arith (exp (f y)) bounds ==>
-     all_n 1 d_bounds_list (\i int. interval_arith (exp (f y) * partial i f y) int) ==>
+     IA (exp (f y)) bounds ==>
+     all_n 1 d_bounds_list (\i int. IA (exp (f y) * partial i f y) int) ==>
      (!x. x IN interval [domain] ==> all_n 1 dd_bounds_list (\i list_i. all_n 1 list_i 
-	(\j int. interval_arith ((exp (f x) * partial j f x) 
+	(\j int. IA ((exp (f x) * partial j f x) 
 				 * partial i f x + exp (f x) * partial2 j i f x) int))) ==>
      m_taylor_interval (\x. exp (f x)) domain y w bounds d_bounds_list dd_bounds_list`,
    REWRITE_TAC[m_taylor_interval; m_lin_approx; second_bounded; ETA_AX] THEN
@@ -1242,13 +1242,13 @@ let MK_M_TAYLOR_EXP' = (UNDISCH_ALL o PURE_REWRITE_RULE[float1_eq] o DISCH_ALL o
 let MK_M_TAYLOR_LOG' = (UNDISCH_ALL o PURE_REWRITE_RULE[num2_eq] o 
 			   DISCH_ALL o MY_RULE_FLOAT o prove)
   (`m_cell_domain domain (y:real^N) w ==>
-     (!x. x IN interval [domain] ==> interval_arith (f x) f_bounds) ==>
+     (!x. x IN interval [domain] ==> IA (f x) f_bounds) ==>
      interval_pos f_bounds ==>
      diff2c_domain domain f ==>
-     interval_arith (log (f y)) bounds ==>
-     all_n 1 d_bounds_list (\i int. interval_arith (inv (f y) * partial i f y) int) ==>
+     IA (log (f y)) bounds ==>
+     all_n 1 d_bounds_list (\i int. IA (inv (f y) * partial i f y) int) ==>
      (!x. x IN interval [domain] ==> all_n 1 dd_bounds_list (\i list_i. all_n 1 list_i 
-	(\j int. interval_arith ((--(inv (f x) pow 2) * partial j f x) * partial i f x +
+	(\j int. IA ((--(inv (f x) pow 2) * partial j f x) * partial i f x +
 				   inv (f x) * partial2 j i f x) int))) ==>
      m_taylor_interval (\x. log (f x)) domain y w bounds d_bounds_list dd_bounds_list`,
    REWRITE_TAC[m_taylor_interval; m_lin_approx; second_bounded; ETA_AX] THEN
@@ -1266,7 +1266,7 @@ let MK_M_TAYLOR_LOG' = (UNDISCH_ALL o PURE_REWRITE_RULE[num2_eq] o
      SUBGOAL_THEN `!x:real^N. x IN interval [domain] ==> &0 < f x` ASSUME_TAC THENL
      [
        GEN_TAC THEN DISCH_TAC THEN
-	 apply_tac interval_arith_pos THEN
+	 apply_tac IA_pos THEN
 	 EXISTS_TAC `f_bounds:real#real` THEN
 	 ASM_REWRITE_TAC[] THEN
 	 FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[];
@@ -1324,10 +1324,10 @@ let MK_M_TAYLOR_ATN' = (UNDISCH_ALL o PURE_REWRITE_RULE[float1_eq; float2_eq; nu
 			  MY_RULE_FLOAT o prove)
   (`m_cell_domain domain (y:real^N) w ==>
      diff2c_domain domain f ==>
-     interval_arith (atn (f y)) bounds ==>
-     all_n 1 d_bounds_list (\i int. interval_arith (inv (&1 + f y * f y) * partial i f y) int) ==>
+     IA (atn (f y)) bounds ==>
+     all_n 1 d_bounds_list (\i int. IA (inv (&1 + f y * f y) * partial i f y) int) ==>
      (!x. x IN interval [domain] ==> all_n 1 dd_bounds_list (\i list_i. all_n 1 list_i 
-	(\j int. interval_arith ((((-- &2 * f x) * inv (&1 + f x * f x) pow 2) * partial j f x) 
+	(\j int. IA ((((-- &2 * f x) * inv (&1 + f x * f x) pow 2) * partial j f x) 
 				 * partial i f x + inv (&1 + f x * f x) * partial2 j i f x) int))) ==>
      m_taylor_interval (\x. atn (f x)) domain y w bounds d_bounds_list dd_bounds_list`,
    REWRITE_TAC[m_taylor_interval; m_lin_approx; second_bounded; ETA_AX] THEN
@@ -1376,10 +1376,10 @@ let MK_M_TAYLOR_COS' = (UNDISCH_ALL o PURE_REWRITE_RULE[float1_eq; float2_eq; nu
 			  MY_RULE_FLOAT o prove)
   (`m_cell_domain domain (y:real^N) w ==>
      diff2c_domain domain f ==>
-     interval_arith (cos (f y)) bounds ==>
-     all_n 1 d_bounds_list (\i int. interval_arith (--sin (f y) * partial i f y) int) ==>
+     IA (cos (f y)) bounds ==>
+     all_n 1 d_bounds_list (\i int. IA (--sin (f y) * partial i f y) int) ==>
      (!x. x IN interval [domain] ==> all_n 1 dd_bounds_list (\i list_i. all_n 1 list_i 
-	(\j int. interval_arith (--((cos (f x) * partial j f x) * partial i f x 
+	(\j int. IA (--((cos (f x) * partial j f x) * partial i f x 
 				    + sin (f x) * partial2 j i f x)) int))) ==>
      m_taylor_interval (\x. cos (f x)) domain y w bounds d_bounds_list dd_bounds_list`,
    REWRITE_TAC[m_taylor_interval; m_lin_approx; second_bounded; ETA_AX] THEN
@@ -1425,10 +1425,10 @@ let MK_M_TAYLOR_SIN' = (UNDISCH_ALL o PURE_REWRITE_RULE[float1_eq; float2_eq; nu
 			  MY_RULE_FLOAT o prove)
   (`m_cell_domain domain (y:real^N) w ==>
      diff2c_domain domain f ==>
-     interval_arith (sin (f y)) bounds ==>
-     all_n 1 d_bounds_list (\i int. interval_arith (cos (f y) * partial i f y) int) ==>
+     IA (sin (f y)) bounds ==>
+     all_n 1 d_bounds_list (\i int. IA (cos (f y) * partial i f y) int) ==>
      (!x. x IN interval [domain] ==> all_n 1 dd_bounds_list (\i list_i. all_n 1 list_i 
-	(\j int. interval_arith (((--sin (f x)) * partial j f x) * partial i f x
+	(\j int. IA (((--sin (f x)) * partial j f x) * partial i f x
 				   + cos (f x) * partial2 j i f x) int))) ==>
      m_taylor_interval (\x. sin (f x)) domain y w bounds d_bounds_list dd_bounds_list`,
    REWRITE_TAC[m_taylor_interval; m_lin_approx; second_bounded; ETA_AX] THEN
@@ -1475,14 +1475,14 @@ let MK_M_TAYLOR_ACS' = (UNDISCH_ALL o PURE_ONCE_REWRITE_RULE[iabs_lemma] o
 			  PURE_REWRITE_RULE[float1_eq; num3_eq] o DISCH_ALL o 
 			  MY_RULE_FLOAT o prove)
   (`m_cell_domain domain (y:real^N) w ==>
-     (!x. x IN interval [domain] ==> interval_arith (f x) f_bounds) ==>
+     (!x. x IN interval [domain] ==> IA (f x) f_bounds) ==>
      iabs f_bounds < &1 ==>
      diff2c_domain domain f ==>
-     interval_arith (acs (f y)) bounds ==>
+     IA (acs (f y)) bounds ==>
      all_n 1 d_bounds_list 
-     (\i int. interval_arith (--inv (sqrt (&1 - f y * f y)) * partial i f y) int) ==>
+     (\i int. IA (--inv (sqrt (&1 - f y * f y)) * partial i f y) int) ==>
      (!x. x IN interval [domain] ==> all_n 1 dd_bounds_list (\i list_i. all_n 1 list_i 
-	(\j int. interval_arith ((--(f x / sqrt ((&1 - f x * f x) pow 3)) * partial j f x) * partial i f x -
+	(\j int. IA ((--(f x / sqrt ((&1 - f x * f x) pow 3)) * partial j f x) * partial i f x -
 				   inv (sqrt (&1 - f x * f x)) * partial2 j i f x) int))) ==>
      m_taylor_interval (\x. acs (f x)) domain y w bounds d_bounds_list dd_bounds_list`,
    REWRITE_TAC[m_taylor_interval; m_lin_approx; second_bounded; ETA_AX] THEN
@@ -1500,7 +1500,7 @@ let MK_M_TAYLOR_ACS' = (UNDISCH_ALL o PURE_ONCE_REWRITE_RULE[iabs_lemma] o
      SUBGOAL_THEN `!x:real^N. x IN interval [domain] ==> abs (f x) < &1` ASSUME_TAC THENL
      [
        GEN_TAC THEN DISCH_TAC THEN
-	 apply_tac interval_arith_abs THEN
+	 apply_tac IA_abs THEN
 	 EXISTS_TAC `f_bounds:real#real` THEN
 	 ASM_REWRITE_TAC[] THEN
 	 FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[];
@@ -1559,14 +1559,14 @@ let MK_M_TAYLOR_ASN' = (UNDISCH_ALL o PURE_ONCE_REWRITE_RULE[iabs_lemma] o
 			  PURE_REWRITE_RULE[float1_eq; num3_eq] o DISCH_ALL o 
 			  MY_RULE_FLOAT o prove)
   (`m_cell_domain domain (y:real^N) w ==>
-     (!x. x IN interval [domain] ==> interval_arith (f x) f_bounds) ==>
+     (!x. x IN interval [domain] ==> IA (f x) f_bounds) ==>
      iabs f_bounds < &1 ==>
      diff2c_domain domain f ==>
-     interval_arith (asn (f y)) bounds ==>
+     IA (asn (f y)) bounds ==>
      all_n 1 d_bounds_list 
-     (\i int. interval_arith (inv (sqrt (&1 - f y * f y)) * partial i f y) int) ==>
+     (\i int. IA (inv (sqrt (&1 - f y * f y)) * partial i f y) int) ==>
      (!x. x IN interval [domain] ==> all_n 1 dd_bounds_list (\i list_i. all_n 1 list_i 
-	(\j int. interval_arith (((f x / sqrt ((&1 - f x * f x) pow 3)) * partial j f x) * partial i f x +
+	(\j int. IA (((f x / sqrt ((&1 - f x * f x) pow 3)) * partial j f x) * partial i f x +
 				   inv (sqrt (&1 - f x * f x)) * partial2 j i f x) int))) ==>
      m_taylor_interval (\x. asn (f x)) domain y w bounds d_bounds_list dd_bounds_list`,
    REWRITE_TAC[m_taylor_interval; m_lin_approx; second_bounded; ETA_AX] THEN
@@ -1584,7 +1584,7 @@ let MK_M_TAYLOR_ASN' = (UNDISCH_ALL o PURE_ONCE_REWRITE_RULE[iabs_lemma] o
      SUBGOAL_THEN `!x:real^N. x IN interval [domain] ==> abs (f x) < &1` ASSUME_TAC THENL
      [
        GEN_TAC THEN DISCH_TAC THEN
-	 apply_tac interval_arith_abs THEN
+	 apply_tac IA_abs THEN
 	 EXISTS_TAC `f_bounds:real#real` THEN
 	 ASM_REWRITE_TAC[] THEN
 	 FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[];
@@ -1646,14 +1646,14 @@ let MK_M_TAYLOR_MATAN' = (UNDISCH_ALL o
 			    PURE_REWRITE_RULE[float1_eq; SYM float_neg1_eq] o DISCH_ALL o 
 			  MY_RULE_FLOAT o prove)
   (`m_cell_domain domain (y:real^N) w ==>
-     (!x. x IN interval [domain] ==> interval_arith (f x) f_bounds) ==>
+     (!x. x IN interval [domain] ==> IA (f x) f_bounds) ==>
      interval_gt (-- &1) f_bounds ==>
      diff2c_domain domain f ==>
-     interval_arith (matan (f y)) bounds ==>
+     IA (matan (f y)) bounds ==>
      all_n 1 d_bounds_list 
-     (\i int. interval_arith (dmatan (f y) * partial i f y) int) ==>
+     (\i int. IA (dmatan (f y) * partial i f y) int) ==>
      (!x. x IN interval [domain] ==> all_n 1 dd_bounds_list (\i list_i. all_n 1 list_i 
-	(\j int. interval_arith ((ddmatan (f x) * partial j f x) * partial i f x +
+	(\j int. IA ((ddmatan (f x) * partial j f x) * partial i f x +
 				   dmatan (f x) * partial2 j i f x) int))) ==>
      m_taylor_interval (\x. matan (f x)) domain y w bounds d_bounds_list dd_bounds_list`,
    REWRITE_TAC[m_taylor_interval; m_lin_approx; second_bounded; ETA_AX] THEN
@@ -1669,7 +1669,7 @@ let MK_M_TAYLOR_MATAN' = (UNDISCH_ALL o
 
      SUBGOAL_THEN `!x:real^N. x IN interval [domain] ==> -- &1 < f x` ASSUME_TAC THENL [
        GEN_TAC THEN DISCH_TAC THEN
-	 apply_tac interval_arith_gt THEN
+	 apply_tac IA_gt THEN
 	 EXISTS_TAC `f_bounds:real#real` THEN
 	 ASM_REWRITE_TAC[] THEN
 	 FIRST_X_ASSUM MATCH_MP_TAC THEN ASM_REWRITE_TAC[];
@@ -1724,25 +1724,25 @@ let MK_M_TAYLOR_MATAN' = (UNDISCH_ALL o
 (* ----------------------- *)
 
 let pow2_partial_lemma' = 
-  prove(`interval_arith ((&2 * f y) * partial i f (y:real^N)) int <=>
-	  (\i int. interval_arith ((&2 * f y) * partial i f y) int) i int`,
+  prove(`IA ((&2 * f y) * partial i f (y:real^N)) int <=>
+	  (\i int. IA ((&2 * f y) * partial i f y) int) i int`,
 	REWRITE_TAC[]);;
 
 
 let pow2_second_lemma' = 
-  prove(`interval_arith (&2 * (partial j f (x:real^N) * partial i f x + 
+  prove(`IA (&2 * (partial j f (x:real^N) * partial i f x + 
 				 f x * partial2 j i f x)) int <=>
-	  (\j int. interval_arith (&2 * (partial j f x * partial i f x + 
+	  (\j int. IA (&2 * (partial j f x * partial i f x + 
 				 f x * partial2 j i f x)) int) j int`,
 	REWRITE_TAC[]);;
 
 
 let pow2_second_lemma'' = (PURE_REWRITE_RULE[all_n1_raw] o prove)
   (`all_n 1 list 
-     (\j int. interval_arith (&2 * (partial j f (x:real^N) * partial i f x + 
+     (\j int. IA (&2 * (partial j f (x:real^N) * partial i f x + 
 				      f x * partial2 j i f x)) int) <=>
      (\i list. all_n 1 list 
-	(\j int. interval_arith (&2 * (partial j f x * partial i f x + 
+	(\j int. IA (&2 * (partial j f x * partial i f x + 
 					 f x * partial2 j i f x)) int)) i list`,
    REWRITE_TAC[]);;
 
@@ -1847,25 +1847,25 @@ let eval_m_taylor_pow2 n p_lin p_second taylor1_th =
 (* ----------------------- *)
 
 let pow_partial_lemma' = 
-  prove(`interval_arith ((&k * f y pow (k - 1)) * partial i f (y:real^N)) int <=>
-	  (\i int. interval_arith ((&k * f y pow (k - 1)) * partial i f y) int) i int`,
+  prove(`IA ((&k * f y pow (k - 1)) * partial i f (y:real^N)) int <=>
+	  (\i int. IA ((&k * f y pow (k - 1)) * partial i f y) int) i int`,
 	REWRITE_TAC[]);;
 
 
 let pow_second_lemma' = 
-  prove(`interval_arith ((&k * f x pow (k - 2)) * ((&(k - 1) * partial j f (x:real^N)) 
+  prove(`IA ((&k * f x pow (k - 2)) * ((&(k - 1) * partial j f (x:real^N)) 
 					* partial i f x + f x * partial2 j i f x)) int <=>
-	  (\j int. interval_arith ((&k * f x pow (k - 2)) * ((&(k - 1) * partial j f (x:real^N)) 
+	  (\j int. IA ((&k * f x pow (k - 2)) * ((&(k - 1) * partial j f (x:real^N)) 
 					* partial i f x + f x * partial2 j i f x)) int) j int`,
 	REWRITE_TAC[]);;
 
 
 let pow_second_lemma'' = (PURE_REWRITE_RULE[all_n1_raw] o prove)
   (`all_n 1 list 
-     (\j int. interval_arith ((&k * f x pow (k - 2)) * ((&(k - 1) * partial j f (x:real^N)) 
+     (\j int. IA ((&k * f x pow (k - 2)) * ((&(k - 1) * partial j f (x:real^N)) 
 					* partial i f x + f x * partial2 j i f x)) int) <=>
      (\i list. all_n 1 list 
-	(\j int. interval_arith ((&k * f x pow (k - 2)) * ((&(k - 1) * partial j f (x:real^N)) 
+	(\j int. IA ((&k * f x pow (k - 2)) * ((&(k - 1) * partial j f (x:real^N)) 
 					* partial i f x + f x * partial2 j i f x)) int)) i list`,
    REWRITE_TAC[]);;
 
@@ -1994,24 +1994,24 @@ let eval_m_taylor_pow k =
 (* ----------------------- *)
 
 let inv_partial_lemma' = 
-  prove(`interval_arith (--inv (f y * f y) * partial i f (y:real^N)) int <=>
-	  (\i int. interval_arith (--inv (f y * f y) * partial i f y) int) i int`,
+  prove(`IA (--inv (f y * f y) * partial i f (y:real^N)) int <=>
+	  (\i int. IA (--inv (f y * f y) * partial i f y) int) i int`,
 	REWRITE_TAC[]);;
 
 let inv_second_lemma' = 
-  prove(`interval_arith (((&2 * inv (f x * f x * f x)) * partial j f x) * partial i f (x:real^N) -
+  prove(`IA (((&2 * inv (f x * f x * f x)) * partial j f x) * partial i f (x:real^N) -
 				   inv (f x * f x) * partial2 j i f x) int <=>
-	  (\j int. interval_arith (((&2 * inv (f x * f x * f x)) * partial j f x) * partial i f x -
+	  (\j int. IA (((&2 * inv (f x * f x * f x)) * partial j f x) * partial i f x -
 				     inv (f x * f x) * partial2 j i f x) int) j int`,
 	REWRITE_TAC[]);;
 
 
 let inv_second_lemma'' = (PURE_REWRITE_RULE[GSYM num1_eq] o prove)
   (`all_n 1 list 
-     (\j int. interval_arith (((&2 * inv (f x * f x * f x)) * partial j f x) * partial i f (x:real^N) -
+     (\j int. IA (((&2 * inv (f x * f x * f x)) * partial j f x) * partial i f (x:real^N) -
 				inv (f x * f x) * partial2 j i f x) int) <=>
      (\i list. all_n 1 list 
-	(\j int. interval_arith (((&2 * inv (f x * f x * f x)) * partial j f x) * partial i f x -
+	(\j int. IA (((&2 * inv (f x * f x * f x)) * partial j f x) * partial i f x -
 					    inv (f x * f x) * partial2 j i f x) int)) i list`,
    REWRITE_TAC[]);;
 
@@ -2134,25 +2134,25 @@ let eval_m_taylor_inv n p_lin p_second taylor1_th =
 (* ----------------------- *)
 
 let sqrt_partial_lemma' = 
-  prove(`interval_arith (inv (&2 * sqrt (f y)) * partial i f (y:real^N)) int <=>
-	  (\i int. interval_arith (inv (&2 * sqrt (f y)) * partial i f y) int) i int`,
+  prove(`IA (inv (&2 * sqrt (f y)) * partial i f (y:real^N)) int <=>
+	  (\i int. IA (inv (&2 * sqrt (f y)) * partial i f y) int) i int`,
 	REWRITE_TAC[]);;
 
 
 let sqrt_second_lemma' = 
-  prove(`interval_arith ((--inv ((&2 * sqrt (f x)) * (&2 * f x)) * partial j f x) * partial i f (x:real^N) +
+  prove(`IA ((--inv ((&2 * sqrt (f x)) * (&2 * f x)) * partial j f x) * partial i f (x:real^N) +
 			   inv (&2 * sqrt (f x)) * partial2 j i f x) int <=>
-	  (\j int. interval_arith ((--inv ((&2 * sqrt (f x))*(&2 * f x)) * partial j f x) * partial i f x +
+	  (\j int. IA ((--inv ((&2 * sqrt (f x))*(&2 * f x)) * partial j f x) * partial i f x +
 				     inv (&2 * sqrt (f x)) * partial2 j i f x) int) j int`,
 	REWRITE_TAC[]);;
 
 
 let sqrt_second_lemma'' = (PURE_REWRITE_RULE[GSYM num1_eq] o prove)
   (`all_n 1 list 
-     (\j int. interval_arith ((--inv ((&2 * sqrt (f x)) * (&2 * f x)) * partial j f x) * partial i f x +
+     (\j int. IA ((--inv ((&2 * sqrt (f x)) * (&2 * f x)) * partial j f x) * partial i f x +
 				     inv (&2 * sqrt (f x)) * partial2 j i f (x:real^N)) int) <=>
      (\i list. all_n 1 list 
-	(\j int. interval_arith ((--inv ((&2 * sqrt (f x)) * (&2 * f x)) * partial j f x) * partial i f x +
+	(\j int. IA ((--inv ((&2 * sqrt (f x)) * (&2 * f x)) * partial j f x) * partial i f x +
 				   inv (&2 * sqrt (f x)) * partial2 j i f (x:real^N)) int)) i list`,
    REWRITE_TAC[]);;
 
@@ -2272,15 +2272,15 @@ let eval_m_taylor_sqrt n p_lin p_second taylor1_th =
 (* ----------------------- *)
 
 let exp_partial_lemma' = 
-  prove(`interval_arith (exp (f y) * partial i f (y:real^N)) int <=>
-	  (\i int. interval_arith (exp (f y) * partial i f y) int) i int`,
+  prove(`IA (exp (f y) * partial i f (y:real^N)) int <=>
+	  (\i int. IA (exp (f y) * partial i f y) int) i int`,
 	REWRITE_TAC[]);;
 
 
 let exp_second_lemma' = 
-  prove(`interval_arith ((exp (f x) * partial j f (x:real^N)) 
+  prove(`IA ((exp (f x) * partial j f (x:real^N)) 
 			 * partial i f x + exp (f x) * partial2 j i f x) int <=>
-	  (\j int. interval_arith ((exp (f x) * partial j f x) 
+	  (\j int. IA ((exp (f x) * partial j f x) 
 				   * partial i f x + exp (f x) * partial2 j i f x) int) j int`,
 	REWRITE_TAC[]);;
 
@@ -2288,10 +2288,10 @@ let exp_second_lemma' =
 let exp_second_lemma'' = (PURE_REWRITE_RULE[float1_eq; float2_eq; num2_eq] o NUMERALS_TO_NUM o 
 			    PURE_REWRITE_RULE[FLOAT_OF_NUM; min_exp_def] o prove)
   (`all_n 1 list 
-     (\j int. interval_arith ((exp (f x) * partial j f (x:real^N)) 
+     (\j int. IA ((exp (f x) * partial j f (x:real^N)) 
 			      * partial i f x + exp (f x) * partial2 j i f x) int) <=>
      (\i list. all_n 1 list 
-	(\j int. interval_arith ((exp (f x) * partial j f x) 
+	(\j int. IA ((exp (f x) * partial j f x) 
 				 * partial i f x + exp (f x) * partial2 j i f x) int)) i list`,
    REWRITE_TAC[]);;
 
@@ -2403,25 +2403,25 @@ let eval_m_taylor_exp n p_lin p_second taylor1_th =
 (* ----------------------- *)
 
 let log_partial_lemma' = 
-  prove(`interval_arith (inv (f y) * partial i f (y:real^N)) int <=>
-	  (\i int. interval_arith (inv (f y) * partial i f y) int) i int`,
+  prove(`IA (inv (f y) * partial i f (y:real^N)) int <=>
+	  (\i int. IA (inv (f y) * partial i f y) int) i int`,
 	REWRITE_TAC[]);;
 
 
 let log_second_lemma' = 
-  prove(`interval_arith ((--(inv (f x) pow 2) * partial j f x) * partial i f (x:real^N) +
+  prove(`IA ((--(inv (f x) pow 2) * partial j f x) * partial i f (x:real^N) +
 			   inv (f x) * partial2 j i f x) int <=>
-	  (\j int. interval_arith ((--(inv (f x) pow 2) * partial j f x) * partial i f x +
+	  (\j int. IA ((--(inv (f x) pow 2) * partial j f x) * partial i f x +
 				     inv (f x) * partial2 j i f x) int) j int`,
 	REWRITE_TAC[]);;
 
 
 let log_second_lemma'' = (PURE_REWRITE_RULE[GSYM num1_eq] o prove)
   (`all_n 1 list 
-     (\j int. interval_arith ((--(inv (f x) pow 2) * partial j f x) * partial i f x +
+     (\j int. IA ((--(inv (f x) pow 2) * partial j f x) * partial i f x +
 				     inv (f x) * partial2 j i f (x:real^N)) int) <=>
      (\i list. all_n 1 list 
-	(\j int. interval_arith ((--(inv (f x) pow 2) * partial j f x) * partial i f x +
+	(\j int. IA ((--(inv (f x) pow 2) * partial j f x) * partial i f x +
 				   inv (f x) * partial2 j i f (x:real^N)) int)) i list`,
    REWRITE_TAC[]);;
 
@@ -2540,15 +2540,15 @@ let eval_m_taylor_log n p_lin p_second taylor1_th =
 (* ----------------------- *)
 
 let atn_partial_lemma' = 
-  prove(`interval_arith (inv (&1 + f y * f y) * partial i f (y:real^N)) int <=>
-	  (\i int. interval_arith (inv (&1 + f y * f y) * partial i f y) int) i int`,
+  prove(`IA (inv (&1 + f y * f y) * partial i f (y:real^N)) int <=>
+	  (\i int. IA (inv (&1 + f y * f y) * partial i f y) int) i int`,
 	REWRITE_TAC[]);;
 
 
 let atn_second_lemma' = 
-  prove(`interval_arith ((((-- &2 * f x) * inv (&1 + f x * f x) pow 2) * partial j f (x:real^N)) 
+  prove(`IA ((((-- &2 * f x) * inv (&1 + f x * f x) pow 2) * partial j f (x:real^N)) 
 			 * partial i f x + inv (&1 + f x * f x) * partial2 j i f x) int <=>
-	  (\j int. interval_arith ((((-- &2 * f x) * inv (&1 + f x * f x) pow 2) * partial j f x) 
+	  (\j int. IA ((((-- &2 * f x) * inv (&1 + f x * f x) pow 2) * partial j f x) 
 				   * partial i f x + inv (&1 + f x * f x) * partial2 j i f x) int) j int`,
 	REWRITE_TAC[]);;
 
@@ -2556,10 +2556,10 @@ let atn_second_lemma' =
 let atn_second_lemma'' = (PURE_REWRITE_RULE[float1_eq; float2_eq; num2_eq] o NUMERALS_TO_NUM o 
 			    PURE_REWRITE_RULE[FLOAT_OF_NUM; min_exp_def] o prove)
   (`all_n 1 list 
-     (\j int. interval_arith ((((-- &2 * f x) * inv (&1 + f x * f x) pow 2) * partial j f (x:real^N)) 
+     (\j int. IA ((((-- &2 * f x) * inv (&1 + f x * f x) pow 2) * partial j f (x:real^N)) 
 			      * partial i f x + inv (&1 + f x * f x) * partial2 j i f x) int) <=>
      (\i list. all_n 1 list 
-	(\j int. interval_arith ((((-- &2 * f x) * inv (&1 + f x * f x) pow 2) * partial j f x) 
+	(\j int. IA ((((-- &2 * f x) * inv (&1 + f x * f x) pow 2) * partial j f x) 
 				 * partial i f x + inv (&1 + f x * f x) * partial2 j i f x) int)) i list`,
    REWRITE_TAC[]);;
 
@@ -2676,15 +2676,15 @@ let eval_m_taylor_atn n p_lin p_second taylor1_th =
 (* ----------------------- *)
 
 let cos_partial_lemma' = 
-  prove(`interval_arith (--sin (f y) * partial i f (y:real^N)) int <=>
-	  (\i int. interval_arith (--sin (f y) * partial i f y) int) i int`,
+  prove(`IA (--sin (f y) * partial i f (y:real^N)) int <=>
+	  (\i int. IA (--sin (f y) * partial i f y) int) i int`,
 	REWRITE_TAC[]);;
 
 
 let cos_second_lemma' = 
-  prove(`interval_arith (--((cos (f x) * partial j f (x:real^N)) * partial i f x
+  prove(`IA (--((cos (f x) * partial j f (x:real^N)) * partial i f x
 			      + sin (f x) * partial2 j i f x)) int <=>
-	  (\j int. interval_arith (--((cos (f x) * partial j f x) * partial i f x
+	  (\j int. IA (--((cos (f x) * partial j f x) * partial i f x
 					+ sin (f x) * partial2 j i f x)) int) j int`,
 	REWRITE_TAC[]);;
 
@@ -2692,10 +2692,10 @@ let cos_second_lemma' =
 let cos_second_lemma'' = (PURE_REWRITE_RULE[float1_eq; float2_eq; num2_eq] o NUMERALS_TO_NUM o 
 			    PURE_REWRITE_RULE[FLOAT_OF_NUM; min_exp_def] o prove)
   (`all_n 1 list 
-     (\j int. interval_arith (--((cos (f x) * partial j f (x:real^N)) * partial i f x
+     (\j int. IA (--((cos (f x) * partial j f (x:real^N)) * partial i f x
 			      + sin (f x) * partial2 j i f x)) int) <=>
      (\i list. all_n 1 list 
-	(\j int. interval_arith (--((cos (f x) * partial j f (x:real^N)) * partial i f x
+	(\j int. IA (--((cos (f x) * partial j f (x:real^N)) * partial i f x
 			      + sin (f x) * partial2 j i f x)) int)) i list`,
    REWRITE_TAC[]);;
 
@@ -2807,15 +2807,15 @@ let eval_m_taylor_cos n p_lin p_second taylor1_th =
 (* ----------------------- *)
 
 let sin_partial_lemma' = 
-  prove(`interval_arith (cos (f y) * partial i f (y:real^N)) int <=>
-	  (\i int. interval_arith (cos (f y) * partial i f y) int) i int`,
+  prove(`IA (cos (f y) * partial i f (y:real^N)) int <=>
+	  (\i int. IA (cos (f y) * partial i f y) int) i int`,
 	REWRITE_TAC[]);;
 
 
 let sin_second_lemma' = 
-  prove(`interval_arith ((--sin (f x) * partial j f (x:real^N)) * partial i f x
+  prove(`IA ((--sin (f x) * partial j f (x:real^N)) * partial i f x
 			      + cos (f x) * partial2 j i f x) int <=>
-	  (\j int. interval_arith ((--sin (f x) * partial j f x) * partial i f x
+	  (\j int. IA ((--sin (f x) * partial j f x) * partial i f x
 					+ cos (f x) * partial2 j i f x) int) j int`,
 	REWRITE_TAC[]);;
 
@@ -2823,10 +2823,10 @@ let sin_second_lemma' =
 let sin_second_lemma'' = (PURE_REWRITE_RULE[float1_eq; float2_eq; num2_eq] o NUMERALS_TO_NUM o 
 			    PURE_REWRITE_RULE[FLOAT_OF_NUM; min_exp_def] o prove)
   (`all_n 1 list 
-     (\j int. interval_arith ((--sin (f x) * partial j f (x:real^N)) * partial i f x
+     (\j int. IA ((--sin (f x) * partial j f (x:real^N)) * partial i f x
 			      + cos (f x) * partial2 j i f x) int) <=>
      (\i list. all_n 1 list 
-	(\j int. interval_arith ((--sin (f x) * partial j f (x:real^N)) * partial i f x
+	(\j int. IA ((--sin (f x) * partial j f (x:real^N)) * partial i f x
 			      + cos (f x) * partial2 j i f x) int)) i list`,
    REWRITE_TAC[]);;
 
@@ -2938,24 +2938,24 @@ let eval_m_taylor_sin n p_lin p_second taylor1_th =
 (* ----------------------- *)
 
 let asn_partial_lemma' = 
-  prove(`interval_arith (inv (sqrt (&1 - f y * f y)) * partial i f (y:real^N)) int <=>
-	  (\i int. interval_arith (inv (sqrt (&1 - f y * f y)) * partial i f y) int) i int`,
+  prove(`IA (inv (sqrt (&1 - f y * f y)) * partial i f (y:real^N)) int <=>
+	  (\i int. IA (inv (sqrt (&1 - f y * f y)) * partial i f y) int) i int`,
 	REWRITE_TAC[]);;
 
 
 let asn_second_lemma' = 
-  prove(`interval_arith (((f x / sqrt ((&1 - f x * f x) pow 3)) * partial j f x) * partial i f (x:real^N) + inv (sqrt (&1 - f x * f x)) * partial2 j i f x) int <=>
+  prove(`IA (((f x / sqrt ((&1 - f x * f x) pow 3)) * partial j f x) * partial i f (x:real^N) + inv (sqrt (&1 - f x * f x)) * partial2 j i f x) int <=>
 
-	  (\j int. interval_arith (((f x / sqrt ((&1 - f x * f x) pow 3)) * partial j f x) * partial i f (x:real^N) + inv (sqrt (&1 - f x * f x)) * partial2 j i f x) int) j int`,
+	  (\j int. IA (((f x / sqrt ((&1 - f x * f x) pow 3)) * partial j f x) * partial i f (x:real^N) + inv (sqrt (&1 - f x * f x)) * partial2 j i f x) int) j int`,
 	REWRITE_TAC[]);;
 
 
 let asn_second_lemma'' = (PURE_REWRITE_RULE[float1_eq; float2_eq; num3_eq; num2_eq] o NUMERALS_TO_NUM o 
 			    PURE_REWRITE_RULE[FLOAT_OF_NUM; min_exp_def] o prove)
   (`all_n 1 list 
-     (\j int. interval_arith (((f x / sqrt ((&1 - f x * f x) pow 3)) * partial j f x) * partial i f (x:real^N) + inv (sqrt (&1 - f x * f x)) * partial2 j i f x) int) <=>
+     (\j int. IA (((f x / sqrt ((&1 - f x * f x) pow 3)) * partial j f x) * partial i f (x:real^N) + inv (sqrt (&1 - f x * f x)) * partial2 j i f x) int) <=>
      (\i list. all_n 1 list 
-	(\j int. interval_arith (((f x / sqrt ((&1 - f x * f x) pow 3)) * partial j f x) * partial i f (x:real^N) + inv (sqrt (&1 - f x * f x)) * partial2 j i f x) int)) i list`,
+	(\j int. IA (((f x / sqrt ((&1 - f x * f x) pow 3)) * partial j f x) * partial i f (x:real^N) + inv (sqrt (&1 - f x * f x)) * partial2 j i f x) int)) i list`,
    REWRITE_TAC[]);;
 
 
@@ -3076,24 +3076,24 @@ let eval_m_taylor_asn n p_lin p_second taylor1_th =
 (* ----------------------- *)
 
 let acs_partial_lemma' = 
-  prove(`interval_arith (--inv (sqrt (&1 - f y * f y)) * partial i f (y:real^N)) int <=>
-	  (\i int. interval_arith (--inv (sqrt (&1 - f y * f y)) * partial i f y) int) i int`,
+  prove(`IA (--inv (sqrt (&1 - f y * f y)) * partial i f (y:real^N)) int <=>
+	  (\i int. IA (--inv (sqrt (&1 - f y * f y)) * partial i f y) int) i int`,
 	REWRITE_TAC[]);;
 
 
 let acs_second_lemma' = 
-  prove(`interval_arith ((--(f x / sqrt ((&1 - f x * f x) pow 3)) * partial j f x) * partial i f (x:real^N) - inv (sqrt (&1 - f x * f x)) * partial2 j i f x) int <=>
+  prove(`IA ((--(f x / sqrt ((&1 - f x * f x) pow 3)) * partial j f x) * partial i f (x:real^N) - inv (sqrt (&1 - f x * f x)) * partial2 j i f x) int <=>
 
-	  (\j int. interval_arith ((--(f x / sqrt ((&1 - f x * f x) pow 3)) * partial j f x) * partial i f (x:real^N) - inv (sqrt (&1 - f x * f x)) * partial2 j i f x) int) j int`,
+	  (\j int. IA ((--(f x / sqrt ((&1 - f x * f x) pow 3)) * partial j f x) * partial i f (x:real^N) - inv (sqrt (&1 - f x * f x)) * partial2 j i f x) int) j int`,
 	REWRITE_TAC[]);;
 
 
 let acs_second_lemma'' = (PURE_REWRITE_RULE[float1_eq; float2_eq; num3_eq; num2_eq] o NUMERALS_TO_NUM o 
 			    PURE_REWRITE_RULE[FLOAT_OF_NUM; min_exp_def] o prove)
   (`all_n 1 list 
-     (\j int. interval_arith ((--(f x / sqrt ((&1 - f x * f x) pow 3)) * partial j f x) * partial i f (x:real^N) - inv (sqrt (&1 - f x * f x)) * partial2 j i f x) int) <=>
+     (\j int. IA ((--(f x / sqrt ((&1 - f x * f x) pow 3)) * partial j f x) * partial i f (x:real^N) - inv (sqrt (&1 - f x * f x)) * partial2 j i f x) int) <=>
      (\i list. all_n 1 list 
-	(\j int. interval_arith ((--(f x / sqrt ((&1 - f x * f x) pow 3)) * partial j f x) * partial i f (x:real^N) - inv (sqrt (&1 - f x * f x)) * partial2 j i f x) int)) i list`,
+	(\j int. IA ((--(f x / sqrt ((&1 - f x * f x) pow 3)) * partial j f x) * partial i f (x:real^N) - inv (sqrt (&1 - f x * f x)) * partial2 j i f x) int)) i list`,
    REWRITE_TAC[]);;
 
 
@@ -3214,15 +3214,15 @@ let eval_m_taylor_acs n p_lin p_second taylor1_th =
 (* ----------------------- *)
 
 let matan_partial_lemma' = 
-  prove(`interval_arith (dmatan (f y) * partial i f (y:real^N)) int <=>
-	  (\i int. interval_arith (dmatan (f y) * partial i f y) int) i int`,
+  prove(`IA (dmatan (f y) * partial i f (y:real^N)) int <=>
+	  (\i int. IA (dmatan (f y) * partial i f y) int) i int`,
 	REWRITE_TAC[]);;
 
 
 let matan_second_lemma' = 
-  prove(`interval_arith ((ddmatan (f x) * partial j f x) * partial i f (x:real^N) + 
+  prove(`IA ((ddmatan (f x) * partial j f x) * partial i f (x:real^N) + 
 			 dmatan (f x) * partial2 j i f x) int <=>
-	  (\j int. interval_arith ((ddmatan (f x) * partial j f x) * partial i f (x:real^N) + 
+	  (\j int. IA ((ddmatan (f x) * partial j f x) * partial i f (x:real^N) + 
 				     dmatan (f x) * partial2 j i f x) int) j int`,
 	REWRITE_TAC[]);;
 
@@ -3230,10 +3230,10 @@ let matan_second_lemma' =
 let matan_second_lemma'' = (NUMERALS_TO_NUM o 
 			    PURE_REWRITE_RULE[FLOAT_OF_NUM; min_exp_def] o prove)
   (`all_n 1 list 
-     (\j int. interval_arith ((ddmatan (f x) * partial j f x) * partial i f (x:real^N) 
+     (\j int. IA ((ddmatan (f x) * partial j f x) * partial i f (x:real^N) 
 			      + dmatan (f x) * partial2 j i f x) int) <=>
      (\i list. all_n 1 list 
-	(\j int. interval_arith ((ddmatan (f x) * partial j f x) * partial i f (x:real^N) 
+	(\j int. IA ((ddmatan (f x) * partial j f x) * partial i f (x:real^N) 
 				 + dmatan (f x) * partial2 j i f x) int)) i list`,
    REWRITE_TAC[]);;
 

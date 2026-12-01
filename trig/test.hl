@@ -6,7 +6,7 @@ open Arith_float;;
 open More_float;;
 open Poly;;
 
-let x_th = (REWRITE_RULE[real_zero] o RULE o ASSUME) `interval_arith x (&2, &3)`;;
+let x_th = (REWRITE_RULE[real_zero] o RULE o ASSUME) `IA x (&2, &3)`;;
 
 
 let th1 = Float_atn.float_interval_atn 5 x_th;;
@@ -51,9 +51,9 @@ let float_interval_halfatn4 pp x_th =
 
 (****************************)
 
-let y_th = (REWRITE_RULE[real_zero] o RULE o ASSUME) `interval_arith y (real_zero, &3)`;;
-let z_th = (REWRITE_RULE[real_zero] o RULE o ASSUME) `interval_arith (&2) (real_zero, z)`;;
-let x_th = (REWRITE_RULE[real_zero] o RULE o ASSUME) `interval_arith x (&2, &3)`;;
+let y_th = (REWRITE_RULE[real_zero] o RULE o ASSUME) `IA y (real_zero, &3)`;;
+let z_th = (REWRITE_RULE[real_zero] o RULE o ASSUME) `IA (&2) (real_zero, z)`;;
+let x_th = (REWRITE_RULE[real_zero] o RULE o ASSUME) `IA x (&2, &3)`;;
 
 (* 0.4805, 0.92708 *)
 float_interval_halfatn 5 x_th;;

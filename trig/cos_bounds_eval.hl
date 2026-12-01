@@ -46,13 +46,13 @@ let cos_low_trivial = (case_rule o prove)
    REWRITE_TAC[COS_BOUNDS]);;
 
 let bound_high_transformation = prove(`!c x p1 p2 a b m n r. c <= p1 - x * p2 ==>
-					interval_arith p1 (&0, a) /\
-					interval_arith b (&0, p2) /\
-					interval_arith m (&0, x) /\
+					IA p1 (&0, a) /\
+					IA b (&0, p2) /\
+					IA m (&0, x) /\
 					n <= m * b /\
 					a - n <= r
 					==> c <= r`, 
-   REWRITE_TAC[interval_arith] THEN REPEAT STRIP_TAC THEN
+   REWRITE_TAC[IA] THEN REPEAT STRIP_TAC THEN
      MATCH_MP_TAC REAL_LE_TRANS THEN EXISTS_TAC `a - n:real` THEN ASM_REWRITE_TAC[] THEN
      MATCH_MP_TAC REAL_LE_TRANS THEN EXISTS_TAC `p1 - x * p2:real` THEN ASM_REWRITE_TAC[] THEN
      REWRITE_TAC[real_sub] THEN MATCH_MP_TAC REAL_LE_ADD2 THEN ASM_REWRITE_TAC[REAL_LE_NEG2] THEN
@@ -60,13 +60,13 @@ let bound_high_transformation = prove(`!c x p1 p2 a b m n r. c <= p1 - x * p2 ==
      MATCH_MP_TAC REAL_LE_MUL2 THEN ASM_REWRITE_TAC[]);;
 
 let bound_low_transformation = prove(`!c x p1 p2 a b m n r. p1 - x * p2 <= c ==>
-				       interval_arith a (&0, p1) /\
-				       interval_arith p2 (&0, b) /\
-				       interval_arith x (&0, m) /\
+				       IA a (&0, p1) /\
+				       IA p2 (&0, b) /\
+				       IA x (&0, m) /\
 				       m * b <= n /\
 				       r <= a - n
 				       ==> r <= c`, 
-   REWRITE_TAC[interval_arith] THEN REPEAT STRIP_TAC THEN
+   REWRITE_TAC[IA] THEN REPEAT STRIP_TAC THEN
      MATCH_MP_TAC REAL_LE_TRANS THEN EXISTS_TAC `a - n:real` THEN ASM_REWRITE_TAC[] THEN
      MATCH_MP_TAC REAL_LE_TRANS THEN EXISTS_TAC `p1 - x * p2:real` THEN ASM_REWRITE_TAC[] THEN
      REWRITE_TAC[real_sub] THEN MATCH_MP_TAC REAL_LE_ADD2 THEN ASM_REWRITE_TAC[REAL_LE_NEG2] THEN

@@ -40,7 +40,7 @@ module Taylor_interval.
 	!x. x IN s ==> nth_differentiable n f x`".
 
 "let nth_differentiable_on_int = new_definition `nth_differentiable_on_int n int f <=>
-	!x. interval_arith x int ==> nth_differentiable n f x`".
+	!x. IA x int ==> nth_differentiable n f x`".
 
 "let nth_diff_weak = new_definition `nth_diff_weak n f x <=> f real_continuous atreal x /\ 
 	?F. F 0 = f /\ !i. i < n ==> (F i has_real_derivative F (SUC i) x) (atreal x)`".
@@ -50,7 +50,7 @@ module Taylor_interval.
 	?s. real_open s /\ x IN s /\ nth_differentiable_on n s f`".
 
 "let nth_diff_strong_int = new_definition `nth_diff_strong_int n int f <=>
-	!x. interval_arith x int ==> nth_diff_strong n f x`".
+	!x. IA x int ==> nth_diff_strong n f x`".
 
 
 Section NthDerivatives.
@@ -142,7 +142,7 @@ Qed.
 
 Lemma nth_differentiable_on_int2 f int : `nth_differentiable_on_int 2 int f ==>
 	?f' f''. f' = derivative f /\ f'' = nth_derivative 2 f /\
-		!x. interval_arith x int ==> (f has_real_derivative f' x) (atreal x) /\
+		!x. IA x int ==> (f has_real_derivative f' x) (atreal x) /\
 					(f' has_real_derivative f'' x) (atreal x)`.
 rewrite nth_differentiable_on_int => h.
 exists `derivative f` `nth_derivative 2 f` => /= x ineq.
@@ -599,7 +599,7 @@ Variable n : `:num`.
 (* Unary operation *)
 Hypothesis df : `nth_diff_strong_int n int f`.
 
-Lemma nth_derivative_scale_strong c i x : `interval_arith x int ==> i <= n ==>
+Lemma nth_derivative_scale_strong c i x : `IA x int ==> i <= n ==>
 	?s. real_open s /\ x IN s /\ 
 	!y. y IN s ==> nth_derivative i (\y. c * f y) y = c * nth_derivative i f y`.
 move: df; rewrite nth_diff_strong_int nth_diff_strong => df.
@@ -617,7 +617,7 @@ exists `s INTER t`; rewrite REAL_OPEN_INTER // !IN_INTER {1}yt {1}ys !andTb => z
 by rewrite eq.
 Qed.
 
-Lemma nth_derivative_scale_strong_all c x : `interval_arith x int ==>
+Lemma nth_derivative_scale_strong_all c x : `IA x int ==>
 	?s. real_open s /\ x IN s /\ 
 	!i y. i <= n /\ y IN s ==> nth_derivative i (\y. c * f y) y = c * nth_derivative i f y`.
 move => /(nth_derivative_scale_strong c) h.
@@ -642,7 +642,7 @@ exact: y_in.
 Qed.
 
 
-Lemma nth_derivative_scale c i x : `interval_arith x int ==> i <= n ==>
+Lemma nth_derivative_scale c i x : `IA x int ==> i <= n ==>
 	nth_derivative i (\x. c * f x) x = c * nth_derivative i f x`.
 move => ineq i_le_n.
 have := nth_derivative_scale_strong c ineq i_le_n.
@@ -672,7 +672,7 @@ Qed.
 Hypothesis dg : `nth_diff_strong_int n int g`.
 
 (* Addition *)
-Lemma nth_derivative_add_strong i x : `interval_arith x int ==> i <= n ==>
+Lemma nth_derivative_add_strong i x : `IA x int ==> i <= n ==>
    ?s. real_open s /\ x IN s /\ 
       !y. y IN s ==> nth_derivative i (\y. f y + g y) y = nth_derivative i f y + nth_derivative i g y`.
 move: df dg; rewrite !nth_diff_strong_int !nth_diff_strong => df dg ineq.
@@ -693,7 +693,7 @@ exists `sf INTER sg INTER t`; rewrite !REAL_OPEN_INTER // !IN_INTER {1}yt {1}ysf
 by move => z z_in /=; rewrite eq.
 Qed.
 
-Lemma nth_derivative_add_strong_all x : `interval_arith x int ==>
+Lemma nth_derivative_add_strong_all x : `IA x int ==>
 	?s. real_open s /\ x IN s /\ 
 	!i y. i <= n /\ y IN s ==> 
 		nth_derivative i (\y. f y + g y) y = nth_derivative i f y + nth_derivative i g y`.
@@ -719,7 +719,7 @@ exact: y_in.
 Qed.
 
 
-Lemma nth_derivative_add i x : `interval_arith x int ==> i <= n ==>
+Lemma nth_derivative_add i x : `IA x int ==> i <= n ==>
 	nth_derivative i (\x. f x + g x) x = nth_derivative i f x + nth_derivative i g x`.
 move => ineq i_le_n.
 have := nth_derivative_add_strong ineq i_le_n.
@@ -749,7 +749,7 @@ Qed.
 
 
 (* Subtraction *)
-Lemma nth_derivative_sub_strong i x : `interval_arith x int ==> i <= n ==>
+Lemma nth_derivative_sub_strong i x : `IA x int ==> i <= n ==>
    ?s. real_open s /\ x IN s /\ 
       !y. y IN s ==> nth_derivative i (\y. f y - g y) y = nth_derivative i f y - nth_derivative i g y`.
 move: df dg; rewrite !nth_diff_strong_int !nth_diff_strong => df dg ineq.
@@ -770,7 +770,7 @@ exists `sf INTER sg INTER t`; rewrite !REAL_OPEN_INTER // !IN_INTER {1}yt {1}ysf
 by move => z z_in /=; rewrite eq.
 Qed.
 
-Lemma nth_derivative_sub_strong_all x : `interval_arith x int ==>
+Lemma nth_derivative_sub_strong_all x : `IA x int ==>
 	?s. real_open s /\ x IN s /\ 
 	!i y. i <= n /\ y IN s ==> 
 		nth_derivative i (\y. f y - g y) y = nth_derivative i f y - nth_derivative i g y`.
@@ -796,7 +796,7 @@ exact: y_in.
 Qed.
 
 
-Lemma nth_derivative_sub i x : `interval_arith x int ==> i <= n ==>
+Lemma nth_derivative_sub i x : `IA x int ==> i <= n ==>
 	nth_derivative i (\x. f x - g x) x = nth_derivative i f x - nth_derivative i g x`.
 move => ineq i_le_n.
 have := nth_derivative_sub_strong ineq i_le_n.
@@ -825,7 +825,7 @@ by apply: diff; rewrite ltnW.
 Qed.
 
 (* Multiplication *)
-Lemma nth_derivative_mul_strong i x : `interval_arith x int ==> i <= n ==>
+Lemma nth_derivative_mul_strong i x : `IA x int ==> i <= n ==>
    ?s. real_open s /\ x IN s /\ 
       !y. y IN s ==> nth_derivative i (\y. f y * g y) y = 
 	sum (0..i) (\k. &(binom (i, k)) * nth_derivative k f y * nth_derivative (i - k) g y)`.
@@ -886,7 +886,7 @@ by rewrite binom ONE subSS subn0 REAL_OF_NUM_ADD.
 Qed.
 
 
-Lemma nth_derivative_mul_strong_all x : `interval_arith x int ==>
+Lemma nth_derivative_mul_strong_all x : `IA x int ==>
 	?s. real_open s /\ x IN s /\ 
 	!i y. i <= n /\ y IN s ==> 
 	  nth_derivative i (\y. f y * g y) y = 
@@ -914,7 +914,7 @@ exact: y_in.
 Qed.
 
 
-Lemma nth_derivative_mul i x : `interval_arith x int ==> i <= n ==>
+Lemma nth_derivative_mul i x : `IA x int ==> i <= n ==>
 	nth_derivative i (\x. f x * g x) x = 
   	  sum (0..i) (\k. &(binom (i, k)) * nth_derivative k f x * nth_derivative (i - k) g x)`.
 move => ineq i_le_n.
@@ -957,8 +957,8 @@ End NthDerivatives.
 (* Linear approximation and Taylor interval *)
 
 "let lin_approx = new_definition `lin_approx f x f_bounds df_bounds <=> 
-	interval_arith (f x) f_bounds /\
-	(?f'. (f has_real_derivative f') (atreal x) /\ interval_arith f' df_bounds)`".
+	IA (f x) f_bounds /\
+	(?f'. (f has_real_derivative f') (atreal x) /\ IA f' df_bounds)`".
 
 "let has_bounded_second_derivative = new_definition `has_bounded_second_derivative f int dd_bounds <=>
 	nth_diff_strong_int 2 int f /\ 
@@ -983,8 +983,8 @@ Qed.
 
 Lemma has_bounded_second_derivative_old f int dd_bounds : 
 	`has_bounded_second_derivative f int dd_bounds ==>
-	?f' f''. (!x. interval_arith x int ==> (f has_real_derivative f' x) (atreal x) /\
-       		(f' has_real_derivative f'' x) (atreal x) /\	interval_arith (f'' x) dd_bounds)`.
+	?f' f''. (!x. IA x int ==> (f has_real_derivative f' x) (atreal x) /\
+       		(f' has_real_derivative f'' x) (atreal x) /\	IA (f'' x) dd_bounds)`.
 rewrite has_bounded_second_derivative => [] [/nth_diff_strong_imp_diff_int].
 move/nth_differentiable_on_int2 => [f'] [f''].
 move => [eq1] [eq2] h b; exists f' f'' => x ineq.
@@ -1057,12 +1057,12 @@ Lemma pair_eq p : `p = (FST p, SND p)`. done. Qed.
 Section Taylor.
 
 
-Lemma iabs_alt lo hi a : `interval_arith a (lo, hi) ==> iabs (lo, hi) = max (abs lo) (abs hi)`.
-by rewrite interval_arith iabs; arith. Qed.
+Lemma iabs_alt lo hi a : `IA a (lo, hi) ==> iabs (lo, hi) = max (abs lo) (abs hi)`.
+by rewrite IA iabs; arith. Qed.
 
 
-Lemma iabs_pos lo hi a : `interval_arith a (lo, hi) ==> &0 <= iabs (lo, hi)`.
-by rewrite interval_arith iabs; arith. Qed.
+Lemma iabs_pos lo hi a : `IA a (lo, hi) ==> &0 <= iabs (lo, hi)`.
+by rewrite IA iabs; arith. Qed.
 
 
 Variable f : `:real -> real`.
@@ -1076,7 +1076,7 @@ Hypothesis tif : `taylor_interval f x y z w f_bounds df_bounds ddf_bounds`.
 
 
 Lemma f_continuous : `!t. t IN real_interval [x, z] ==> f real_continuous atreal t`.
-rewrite IN_REAL_INTERVAL -interval_arith => t t_in.
+rewrite IN_REAL_INTERVAL -IA => t t_in.
 apply: HAS_REAL_DERIVATIVE_IMP_CONTINUOUS_ATREAL.
 move: tif; rewrite taylor_interval !andbA => [] [_] /has_bounded_second_derivative_old.
 move => [f'] [f''] df.
@@ -1092,11 +1092,11 @@ have := tif; rewrite taylor_interval !andbA => [] [] [domain_ineqs] lin_app.
 move/has_bounded_second_derivative_old => [f'] [f''] df.
 have abs_ty : `abs (t - y) <= w`.
   by move: domain_ineqs t_ineqs; arith.
-have y_in : `interval_arith y (x, z)`; first by rewrite interval_arith.
+have y_in : `IA y (x, z)`; first by rewrite IA.
 have dd_prop : `&0 <= dd_bound /\ !p. p IN real_interval [x, z] ==> abs (f'' p) <= dd_bound`.
   rewrite dd_bound_eq; split.
-    by move: (df y_in); rewrite pair_eq interval_arith iabs; arith.
-  by rewrite IN_REAL_INTERVAL -interval_arith; move => p /df; rewrite pair_eq interval_arith iabs; arith.
+    by move: (df y_in); rewrite pair_eq IA iabs; arith.
+  by rewrite IN_REAL_INTERVAL -IA; move => p /df; rewrite pair_eq IA iabs; arith.
 suff: `abs (f t - (f y + f' y * (t - y) pow 1)) <= dd_bound * abs (t - y) pow (1 + 1) / &2`.
   set b1 := `f' y * _`; set b2 := `dd_bound * _` => ineq1.
   apply: REAL_LE_TRANS; exists `abs (f t - (f y + b1)) + abs b1`; split.
@@ -1104,7 +1104,7 @@ suff: `abs (f t - (f y + f' y * (t - y) pow 1)) <= dd_bound * abs (t - y) pow (1
   rewrite REAL_ADD_SYM REAL_LE_ADD2 -{1}b1_def REAL_POW_1 REAL_ABS_MUL REAL_MUL_SYM REAL_LE_MUL2.
     rewrite !REAL_ABS_POS abs_ty !andTb pair_eq iabs.
     move: lin_app; rewrite lin_approx => [] [_] [ff] [df'].
-    suff ->: `ff = f' y`; first by rewrite pair_eq interval_arith; arith.
+    suff ->: `ff = f' y`; first by rewrite pair_eq IA; arith.
     by apply: (REAL_DERIVATIVE_UNIQUE_ATREAL f y); rewrite df' df // IN_REAL_INTERVAL.
   rewrite andTb; apply: REAL_LE_TRANS; exists b2.
   rewrite ineq1 andTb -b2_def !real_div !REAL_MUL_ASSOC REAL_LE_MUL2 "ARITH_RULE `1 + 1 = 2`".
@@ -1117,7 +1117,7 @@ have arith := "ARITH_RULE `0 + 1 = 1 /\ ~(1 = 0) /\ 1 + 1 = 2 /\
 have := REAL_TAYLOR Df `1` `real_interval [x, z]` dd_bound.
 "ANTS_TAC".
   rewrite IS_REALINTERVAL_INTERVAL andTb; split.
-    rewrite IN_REAL_INTERVAL -interval_arith.
+    rewrite IN_REAL_INTERVAL -IA.
     move => i p [p_in]; rewrite "ARITH_RULE `i <= 1 <=> i = 0 \/ i = 1`".
     by case => ->; rewrite -Df_def /=; apply HAS_REAL_DERIVATIVE_ATREAL_WITHIN;
       	rewrite !arith /= df.
@@ -1135,7 +1135,7 @@ Lemma taylor_upper_bound : `!t. x <= t /\ t <= z ==>
 move: (pair_eq f_bounds) => eq.
 move => t /taylor_error.
 move: tif; rewrite taylor_interval !andbA lin_approx => [] [] [_] [f_int] _ _.
-by move: f_int; rewrite {1}eq interval_arith; arith.
+by move: f_int; rewrite {1}eq IA; arith.
 Qed.
 
 Lemma taylor_lower_bound : `!t. x <= t /\ t <= z ==>
@@ -1143,7 +1143,7 @@ Lemma taylor_lower_bound : `!t. x <= t /\ t <= z ==>
 have eq := pair_eq f_bounds.
 move => t /taylor_error.
 move: tif; rewrite {1}eq taylor_interval !andbA lin_approx => [] [] [_] [f_int] _ _.
-move: f_int; rewrite interval_arith; arith.
+move: f_int; rewrite IA; arith.
 Qed.
 
 Lemma taylor_derivative_error : `!t. x <= t /\ t <= z ==> 
@@ -1155,12 +1155,12 @@ have abs_ty : `abs (t - y) <= w`.
   by move: domain_ineqs t_ineqs; arith.
 have der_eq: `!p. x <= p /\ p <= z ==> derivative f p = f' p`.
   rewrite -IN_REAL_INTERVAL EQ_SYM_EQ; apply: derivative_unique_on.
-  by rewrite IN_REAL_INTERVAL -interval_arith => p /df /=.
+  by rewrite IN_REAL_INTERVAL -IA => p /df /=.
 rewrite !der_eq //.
 have dd_prop : `&0 <= dd_bound /\ !p. p IN real_interval [x, z] ==> abs (f'' p) <= dd_bound`.
-  rewrite dd_bound_eq IN_REAL_INTERVAL -interval_arith; split.
-    by move: (df y); rewrite (pair_eq ddf_bounds) !interval_arith iabs !domain_ineqs; arith.
-  by move => p /df; rewrite pair_eq interval_arith iabs; arith.
+  rewrite dd_bound_eq IN_REAL_INTERVAL -IA; split.
+    by move: (df y); rewrite (pair_eq ddf_bounds) !IA iabs !domain_ineqs; arith.
+  by move => p /df; rewrite pair_eq IA iabs; arith.
 set Df := `\i. if i = 0 then f' else if i = 1 then f'' else I`.
 have arith := "ARITH_RULE `0 + 1 = 1 /\ ~(1 = 0) /\ 1 + 1 = 2 /\ 
 	~(2 = 1) /\ ~(2 = 1) /\ ~(2 = 0)`".
@@ -1169,7 +1169,7 @@ have := REAL_TAYLOR Df `0` `real_interval [x, z]` dd_bound.
   rewrite IS_REALINTERVAL_INTERVAL andTb; split.
     move => i p [p_in]; rewrite "ARITH_RULE `i <= 0 <=> i = 0`" => ->.
     rewrite -Df_def /= !arith /=; apply: HAS_REAL_DERIVATIVE_ATREAL_WITHIN.
-    by rewrite df interval_arith -IN_REAL_INTERVAL.
+    by rewrite df IA -IN_REAL_INTERVAL.
   move => p p_in; rewrite -Df_def /=.
   by rewrite !arith /= dd_prop.
 move => /(_ y t); rewrite !IN_REAL_INTERVAL !domain_ineqs !t_ineqs /=.
@@ -1184,7 +1184,7 @@ Qed.
 Lemma derivative_interval : `FST df_bounds <= derivative f y /\ derivative f y <= SND df_bounds`.
 have eq := pair_eq df_bounds.
 move: tif; rewrite taylor_interval lin_approx !andbA => [] [] [ineqs] [g] [fg g_int] _.
-suff ->: `derivative f y = g`; first by move: g_int; rewrite eq interval_arith.
+suff ->: `derivative f y = g`; first by move: g_int; rewrite eq IA.
 apply: (REAL_DERIVATIVE_UNIQUE_ATREAL f y).
 by rewrite fg has_derivative_cond //; exists g.
 Qed.
@@ -1211,8 +1211,8 @@ Variable x : `:real`.
 
 
 Lemma lin_approx_eq : `lin_approx f x f_bounds df_bounds <=>
-	(f real_differentiable atreal x /\ interval_arith (f x) f_bounds /\
-	interval_arith (derivative f x) df_bounds)`.
+	(f real_differentiable atreal x /\ IA (f x) f_bounds /\
+	IA (derivative f x) df_bounds)`.
 rewrite lin_approx real_differentiable; split => [[-> [f'] [df' int_f']] | [[f'] df] [-> df_int]].
   split; first by exists f'.
   by rewrite (derivative_unique f f').
@@ -1223,10 +1223,10 @@ Qed.
 
 Hypothesis approx_f : `lin_approx f x f_bounds df_bounds`.
 
-Lemma lin_approx_imp_f_interval : `interval_arith (f x) f_bounds`.
+Lemma lin_approx_imp_f_interval : `IA (f x) f_bounds`.
 by move: approx_f; rewrite lin_approx_eq /=. Qed.
 
-Lemma lin_approx_imp_df_interval : `interval_arith (derivative f x) df_bounds`.
+Lemma lin_approx_imp_df_interval : `IA (derivative f x) df_bounds`.
 by move: approx_f; rewrite lin_approx_eq /=. Qed.
 
 Lemma lin_approx_imp_f_diff : `f real_differentiable atreal x`.
@@ -1244,25 +1244,25 @@ Variables f_bounds df_bounds : `:real#real`.
 Variables g_bounds dg_bounds : `:real#real`.
 
 
-Lemma interval_arith_not_zero x int : `interval_arith x int ==> interval_not_zero int ==>
+Lemma IA_not_zero x int : `IA x int ==> interval_not_zero int ==>
 	~(x = &0)`.
-by rewrite -(PAIR int) interval_arith interval_not_zero; arith. Qed.
+by rewrite -(PAIR int) IA interval_not_zero; arith. Qed.
 
-Lemma interval_arith_pos x int : `interval_arith x int ==> interval_pos int ==> &0 < x`.
-by case: int; rewrite interval_arith interval_pos; arith. Qed.
+Lemma IA_pos x int : `IA x int ==> interval_pos int ==> &0 < x`.
+by case: int; rewrite IA interval_pos; arith. Qed.
 
-Lemma interval_arith_neg x int : `interval_arith x int ==> interval_neg int ==> x < &0`.
-Proof. by case: int; rewrite interval_arith interval_neg; arith. Qed.
+Lemma IA_neg x int : `IA x int ==> interval_neg int ==> x < &0`.
+Proof. by case: int; rewrite IA interval_neg; arith. Qed.
 
-Lemma interval_arith_abs x int y : `interval_arith x int ==> iabs int < y ==> abs x < y`.
-by rewrite -(PAIR int) interval_arith iabs; arith. Qed.
+Lemma IA_abs x int y : `IA x int ==> iabs int < y ==> abs x < y`.
+by rewrite -(PAIR int) IA iabs; arith. Qed.
 
 Lemma lin_approx_x : `lin_approx (\x. x) x (x, x) (&1, &1)`.
-by rewrite lin_approx_eq derivative_x !interval_arith /= REAL_DIFFERENTIABLE_ID !REAL_LE_REFL.
+by rewrite lin_approx_eq derivative_x !IA /= REAL_DIFFERENTIABLE_ID !REAL_LE_REFL.
 Qed.
 
 Lemma lin_approx_const c : `lin_approx (\x. c) x (c, c) (&0, &0)`.
-rewrite lin_approx_eq derivative_const !interval_arith /= REAL_DIFFERENTIABLE_CONST.
+rewrite lin_approx_eq derivative_const !IA /= REAL_DIFFERENTIABLE_CONST.
 by rewrite !REAL_LE_REFL.
 Qed.
 
@@ -1286,7 +1286,7 @@ Lemma lin_approx_compose_log : `interval_pos f_bounds ==>
 	derivative (\x. log (f x)) x = derivative f x / f x`.
 Proof.
 move: approx_f; rewrite lin_approx_eq => [] [df h] f_ineq.
-have f_pos : `&0 < f x`; first by apply: interval_arith_pos; exists f_bounds.
+have f_pos : `&0 < f x`; first by apply: IA_pos; exists f_bounds.
 exact: (derivative_compose_log df f_pos).
 Qed.
 
@@ -1303,7 +1303,7 @@ Lemma lin_approx_compose_inv : `interval_not_zero f_bounds ==>
 	derivative (\x. inv (f x)) x = -- inv (f x * f x) * derivative f x`.
 Proof.
 move: approx_f; rewrite lin_approx_eq => [] [df h] f0.
-have fn0 : `~(f x = &0)`; first by apply: interval_arith_not_zero; exists f_bounds.
+have fn0 : `~(f x = &0)`; first by apply: IA_not_zero; exists f_bounds.
 exact: (derivative_compose_inv df fn0).
 Qed.
 
@@ -1312,7 +1312,7 @@ Lemma lin_approx_compose_sqrt : `interval_pos f_bounds ==>
 	derivative (\x. sqrt (f x)) x = derivative f x / (&2 * sqrt (f x))`.
 Proof.
 move: approx_f; rewrite lin_approx_eq => [] [df h] f_ineq.
-have f_pos : `&0 < f x`; first by apply: interval_arith_pos; exists f_bounds.
+have f_pos : `&0 < f x`; first by apply: IA_pos; exists f_bounds.
 exact: (derivative_compose_sqrt df f_pos).
 Qed.
 
@@ -1321,7 +1321,7 @@ Lemma lin_approx_compose_acs : `iabs f_bounds < &1 ==>
 	derivative (\x. acs (f x)) x = -- (derivative f x / sqrt (&1 - f x * f x))`.
 Proof.
 move: approx_f; rewrite lin_approx_eq => [] [df h] f_ineq.
-have f_abs : `abs (f x) < &1`; first by apply: interval_arith_abs; exists f_bounds.
+have f_abs : `abs (f x) < &1`; first by apply: IA_abs; exists f_bounds.
 exact: (derivative_compose_acs df f_abs).
 Qed.
 
@@ -1330,7 +1330,7 @@ Lemma lin_approx_compose_asn : `iabs f_bounds < &1 ==>
 	derivative (\x. asn (f x)) x = derivative f x / sqrt (&1 - f x * f x)`.
 Proof.
 move: approx_f; rewrite lin_approx_eq => [] [df h] f_ineq.
-have f_abs : `abs (f x) < &1`; first by apply: interval_arith_abs; exists f_bounds.
+have f_abs : `abs (f x) < &1`; first by apply: IA_abs; exists f_bounds.
 exact: (derivative_compose_asn df f_abs).
 Qed.
 
@@ -1340,7 +1340,7 @@ Lemma lin_approx_compose_matan : `interval_gt (-- &1) f_bounds ==>
 Proof.
 move: approx_f; rewrite lin_approx_eq => [] [df h] f_ineq.
 have f_ineq2 : `-- &1 < f x`.
-  by move: f_ineq h; rewrite (pair_eq f_bounds) interval_gt interval_arith; arith.
+  by move: f_ineq h; rewrite (pair_eq f_bounds) interval_gt IA; arith.
 exact: (derivative_compose_matan df f_ineq2).
 Qed.
 
@@ -1368,7 +1368,7 @@ Qed.
 Lemma lin_approx_imp_div_diff : `interval_not_zero g_bounds ==> (\x. f x / g x) real_differentiable atreal x`.
 move => gn0; apply: REAL_DIFFERENTIABLE_DIV_ATREAL.
 rewrite (lin_approx_imp_f_diff approx_f) (lin_approx_imp_f_diff approx_g) !andTb.
-apply: interval_arith_not_zero; exists g_bounds.
+apply: IA_not_zero; exists g_bounds.
 by move: approx_g; rewrite lin_approx_eq => ->.
 Qed.
 
@@ -1391,15 +1391,15 @@ Variable x : `:real`.
 Hypothesis approx1 : `lin_approx f1 x f1_bounds (df1_lo, df1_hi)`.
 
 
-Lemma lin_approx_scale c : `&0 <= c ==> interval_arith (c * f1 x) f_bounds /\
+Lemma lin_approx_scale c : `&0 <= c ==> IA (c * f1 x) f_bounds /\
 	df_lo <= c * df1_lo /\ c * df1_hi <= df_hi ==>
 	lin_approx (\x. c * f1 x) x f_bounds (df_lo, df_hi)`.
-rewrite pair_eq interval_arith => c0 ineqs.
+rewrite pair_eq IA => c0 ineqs.
 rewrite lin_approx /=; split.
-  by rewrite pair_eq; move: approx1 ineqs; rewrite !lin_approx !interval_arith; arith.
+  by rewrite pair_eq; move: approx1 ineqs; rewrite !lin_approx !IA; arith.
 move: approx1; rewrite !lin_approx => [] [int_f1] [f1'] [df1 int_f1'].
 exists `c * f1'`; rewrite HAS_REAL_DERIVATIVE_LMUL_ATREAL // andTb.
-move: int_f1'; rewrite !interval_arith => ineqs2; split; apply: REAL_LE_TRANS.
+move: int_f1'; rewrite !IA => ineqs2; split; apply: REAL_LE_TRANS.
   by exists `c * df1_lo`; rewrite ineqs REAL_LE_LMUL.
 by exists `c * df1_hi`; rewrite ineqs REAL_LE_LMUL.
 Qed.
@@ -1409,16 +1409,16 @@ Qed.
 Hypothesis approx2 : `lin_approx f2 x f2_bounds (df2_lo, df2_hi)`.
 
 
-Lemma lin_approx_add : `interval_arith (f1 x + f2 x) f_bounds /\
+Lemma lin_approx_add : `IA (f1 x + f2 x) f_bounds /\
 	df_lo <= df1_lo + df2_lo /\ df1_hi + df2_hi <= df_hi ==>
 	lin_approx (\x. f1 x + f2 x) x f_bounds (df_lo, df_hi)`.
-rewrite pair_eq interval_arith => ineqs.
+rewrite pair_eq IA => ineqs.
 rewrite lin_approx /=; split.
-  by rewrite pair_eq; move: approx1 approx2 ineqs; rewrite !lin_approx !interval_arith; arith.
+  by rewrite pair_eq; move: approx1 approx2 ineqs; rewrite !lin_approx !IA; arith.
 move: approx1 approx2; rewrite !lin_approx => [] [int_f1] [f1'] [df1 int_f1'].
 move => [int_f2] [f2'] [df2 int_f2'].
 exists `f1' + f2':real`; rewrite HAS_REAL_DERIVATIVE_ADD // andTb.
-by move: ineqs int_f1' int_f2'; rewrite !interval_arith; arith.
+by move: ineqs int_f1' int_f2'; rewrite !IA; arith.
 Qed.
 
 
@@ -1463,9 +1463,9 @@ Qed.
 Lemma lin_approx_compose f g y g_bounds f_bounds d_bounds: 
 	`nth_diff_strong_int 2 g_bounds f ==>
 	  g real_differentiable atreal y ==>
-	  interval_arith (g y) g_bounds ==>
+	  IA (g y) g_bounds ==>
 	  bounded_on_int f g_bounds f_bounds ==>
-	  interval_arith (derivative g y * derivative f (g y)) d_bounds ==>
+	  IA (derivative g y * derivative f (g y)) d_bounds ==>
 	  lin_approx (\x. f (g x)) y f_bounds d_bounds`.
 rewrite nth_diff_strong_int nth_diff_strong2_eq bounded_on_int => df dg g_int f_int dfg_int.
 have dfgy : `f real_differentiable atreal (g y)`.
@@ -2245,9 +2245,9 @@ Lemma second_derivative_mul f g x : `nth_diff_strong 2 f x ==>
   nth_derivative 2 (\x. f x * g x) x =
   f x * nth_derivative 2 g x + &2 * derivative f x * derivative g x + nth_derivative 2 f x * g x`.
 move => df0 dg0; set int := `(x,x)`.
-have [ineq [df dg]]: `interval_arith x int /\ nth_diff_strong_int 2 int f /\ nth_diff_strong_int 2 int g`.
+have [ineq [df dg]]: `IA x int /\ nth_diff_strong_int 2 int f /\ nth_diff_strong_int 2 int g`.
   rewrite -!int_def !nth_diff_strong_int CONST_INTERVAL andTb.
-  by split => y; rewrite interval_arith REAL_LE_ANTISYM => <-.
+  by split => y; rewrite IA REAL_LE_ANTISYM => <-.
 have := nth_derivative_mul df dg `2` ineq; rewrite leqnn => -> //.
 rewrite {1}TWO {1}ONE !"GEN_ALL SUM_CLAUSES_NUMSEG" !"ARITH_RULE `!n. 0 <= SUC n`" /= -ONE -TWO.
 rewrite subnn subn0 "ARITH_RULE `2 - 1 = 1`" !nth_derivative0 !nth_derivative1.
@@ -2285,12 +2285,12 @@ Qed.
 Lemma diff2_div f g x : `~(g x = &0) ==> nth_diff_strong 2 f x ==> nth_diff_strong 2 g x ==>
 	nth_diff_strong 2 (\x. f x / g x) x`.
 move => gn0 df0 dg0; set int := `(x,x)`.
-have [ineq [df dg]]: `interval_arith x int /\ nth_diff_strong_int 2 int f /\ nth_diff_strong_int 2 int g`.
+have [ineq [df dg]]: `IA x int /\ nth_diff_strong_int 2 int f /\ nth_diff_strong_int 2 int g`.
   rewrite -!int_def !nth_diff_strong_int CONST_INTERVAL andTb.
-  by split => y; rewrite interval_arith REAL_LE_ANTISYM => <-.
+  by split => y; rewrite IA REAL_LE_ANTISYM => <-.
 have := nth_diff_mul `2` int f `\x. inv (g x)` df.
 rewrite !nth_diff_strong_int /= real_div => ->; split => // y.
-rewrite -int_def interval_arith REAL_LE_ANTISYM => <-.
+rewrite -int_def IA REAL_LE_ANTISYM => <-.
 by rewrite diff2_compose_inv.
 Qed.
 
@@ -2300,9 +2300,9 @@ Qed.
 Lemma second_derivative_scale f c x : `nth_diff_strong 2 f x ==>
 	nth_derivative 2 (\x. c * f x) x = c * nth_derivative 2 f x`.
 move => df0; set int := `(x,x)`.
-have [ineq df]: `interval_arith x int /\ nth_diff_strong_int 2 int f`.
+have [ineq df]: `IA x int /\ nth_diff_strong_int 2 int f`.
   rewrite -!int_def !nth_diff_strong_int CONST_INTERVAL andTb.
-  by move => y; rewrite interval_arith REAL_LE_ANTISYM => <-.
+  by move => y; rewrite IA REAL_LE_ANTISYM => <-.
 by have := nth_derivative_scale df c `2` ineq; rewrite leqnn => ->.
 Qed.
 
@@ -2313,9 +2313,9 @@ Lemma second_derivative_add f g x : `nth_diff_strong 2 f x ==>
 	nth_diff_strong 2 g x ==>
 	nth_derivative 2 (\x. f x + g x) x = nth_derivative 2 f x + nth_derivative 2 g x`.
 move => df0 dg0; set int := `(x,x)`.
-have [ineq [df dg]]: `interval_arith x int /\ nth_diff_strong_int 2 int f /\ nth_diff_strong_int 2 int g`.
+have [ineq [df dg]]: `IA x int /\ nth_diff_strong_int 2 int f /\ nth_diff_strong_int 2 int g`.
   rewrite -!int_def !nth_diff_strong_int CONST_INTERVAL andTb.
-  by split => y; rewrite interval_arith REAL_LE_ANTISYM => <-.
+  by split => y; rewrite IA REAL_LE_ANTISYM => <-.
 by have := nth_derivative_add df dg `2` ineq; rewrite leqnn => ->.
 Qed.
 
@@ -2326,9 +2326,9 @@ Lemma second_derivative_sub f g x : `nth_diff_strong 2 f x ==>
 	nth_diff_strong 2 g x ==>
 	nth_derivative 2 (\x. f x - g x) x = nth_derivative 2 f x - nth_derivative 2 g x`.
 move => df0 dg0; set int := `(x,x)`.
-have [ineq [df dg]]: `interval_arith x int /\ nth_diff_strong_int 2 int f /\ nth_diff_strong_int 2 int g`.
+have [ineq [df dg]]: `IA x int /\ nth_diff_strong_int 2 int f /\ nth_diff_strong_int 2 int g`.
   rewrite -!int_def !nth_diff_strong_int CONST_INTERVAL andTb.
-  by split => y; rewrite interval_arith REAL_LE_ANTISYM => <-.
+  by split => y; rewrite IA REAL_LE_ANTISYM => <-.
 by have := nth_derivative_sub df dg `2` ineq; rewrite leqnn => ->.
 Qed.
 
@@ -2360,8 +2360,8 @@ Lemma second_derivative_abs_pos_bounds dd_bounds :
 Proof.
 rewrite has_bounded_second_derivative !bounded_on_int !nth_diff_strong_int /= => int_pos bounded.
 split => x ineq.
-  by rewrite diff2_abs_pos (interval_arith_pos x int).
-rewrite second_derivative_abs_pos ?(interval_arith_pos x int) // (bounded ineq).
+  by rewrite diff2_abs_pos (IA_pos x int).
+rewrite second_derivative_abs_pos ?(IA_pos x int) // (bounded ineq).
 Qed.
 
 Lemma second_derivative_abs_neg_bounds dd_bounds : 
@@ -2371,8 +2371,8 @@ Lemma second_derivative_abs_neg_bounds dd_bounds :
 Proof.
 rewrite has_bounded_second_derivative !bounded_on_int !nth_diff_strong_int /= => int_neg bounded.
 split => x ineq.
-  by rewrite diff2_abs_neg (interval_arith_neg x int).
-rewrite second_derivative_abs_neg ?(interval_arith_neg x int) // (bounded ineq).
+  by rewrite diff2_abs_neg (IA_neg x int).
+rewrite second_derivative_abs_neg ?(IA_neg x int) // (bounded ineq).
 Qed.
 
 Lemma second_derivative_compose_abs_pos_bounds f f_bounds dd_bounds :
@@ -2382,8 +2382,8 @@ Lemma second_derivative_compose_abs_pos_bounds f f_bounds dd_bounds :
 	has_bounded_second_derivative (\x. abs (f x)) int dd_bounds`.
 Proof.
 rewrite has_bounded_second_derivative !bounded_on_int !nth_diff_strong_int /= => f_bounded f_int df bounded.
-have f_pos: `!x. interval_arith x int ==> &0 < f x`.
-  by move => x ineq; rewrite (interval_arith_pos `f x` f_bounds) // f_bounded.
+have f_pos: `!x. IA x int ==> &0 < f x`.
+  by move => x ineq; rewrite (IA_pos `f x` f_bounds) // f_bounded.
 split => x ineq.
   by rewrite diff2_compose_abs_pos df // f_pos.
 by rewrite second_derivative_compose_abs_pos ?df ?f_pos // bounded.
@@ -2396,8 +2396,8 @@ Lemma second_derivative_compose_abs_neg_bounds f f_bounds dd_bounds :
 	has_bounded_second_derivative (\x. abs (f x)) int dd_bounds`.
 Proof.
 rewrite has_bounded_second_derivative !bounded_on_int !nth_diff_strong_int /= => f_bounded f_int df bounded.
-have f_ineq: `!x. interval_arith x int ==> f x < &0`.
-  by move => x ineq; rewrite (interval_arith_neg `f x` f_bounds) // f_bounded.
+have f_ineq: `!x. IA x int ==> f x < &0`.
+  by move => x ineq; rewrite (IA_neg `f x` f_bounds) // f_bounded.
 split => x ineq.
   by rewrite diff2_compose_abs_neg df // f_ineq.
 by rewrite second_derivative_compose_abs_neg ?df ?f_ineq // bounded.
@@ -2560,8 +2560,8 @@ Lemma second_derivative_log_bounds dd_bounds :
 Proof.
 rewrite has_bounded_second_derivative !bounded_on_int !nth_diff_strong_int /= => int_pos bounded.
 split => x ineq.
-  by rewrite diff2_log (interval_arith_pos x int).
-by rewrite second_derivative_log ?(interval_arith_pos x int) // bounded.
+  by rewrite diff2_log (IA_pos x int).
+by rewrite second_derivative_log ?(IA_pos x int) // bounded.
 Qed.
 
 Lemma second_derivative_compose_log_bounds f f_bounds dd_bounds :
@@ -2572,8 +2572,8 @@ Lemma second_derivative_compose_log_bounds f f_bounds dd_bounds :
 	has_bounded_second_derivative (\x. log (f x)) int dd_bounds`.
 Proof.
 rewrite has_bounded_second_derivative !bounded_on_int !nth_diff_strong_int /= => f_bounded f_int df bounded.
-have f_pos: `!x. interval_arith x int ==> &0 < f x`.
-  by move => x ineq; rewrite (interval_arith_pos `f x` f_bounds) // f_bounded.
+have f_pos: `!x. IA x int ==> &0 < f x`.
+  by move => x ineq; rewrite (IA_pos `f x` f_bounds) // f_bounded.
 split => x ineq.
   by rewrite diff2_compose_log df // f_pos.
 by rewrite second_derivative_compose_log ?df ?f_pos // bounded.
@@ -2588,8 +2588,8 @@ Lemma second_derivative_inv_bounds dd_bounds :
 	has_bounded_second_derivative inv int dd_bounds`.
 Proof.
 rewrite has_bounded_second_derivative !bounded_on_int !nth_diff_strong_int /= => int0 bounded; split => x ineq.
-  by rewrite diff2_inv (interval_arith_not_zero x int).
-by rewrite second_derivative_inv ?(interval_arith_not_zero x int) // bounded.
+  by rewrite diff2_inv (IA_not_zero x int).
+by rewrite second_derivative_inv ?(IA_not_zero x int) // bounded.
 Qed.
 
 Lemma second_derivative_compose_inv_bounds f f_bounds dd_bounds :
@@ -2600,8 +2600,8 @@ Lemma second_derivative_compose_inv_bounds f f_bounds dd_bounds :
 	has_bounded_second_derivative (\x. inv (f x)) int dd_bounds`.
 Proof.
 rewrite has_bounded_second_derivative !bounded_on_int !nth_diff_strong_int /= => f_bounded f0 df bounded.
-have fn0: `!x. interval_arith x int ==> ~(f x = &0)`.
-  by move => x ineq; rewrite (interval_arith_not_zero `f x` f_bounds) // f_bounded.
+have fn0: `!x. IA x int ==> ~(f x = &0)`.
+  by move => x ineq; rewrite (IA_not_zero `f x` f_bounds) // f_bounded.
 split => x ineq.
   by rewrite diff2_compose_inv df // fn0.
 by rewrite second_derivative_compose_inv ?df ?fn0 // bounded.
@@ -2617,8 +2617,8 @@ Lemma second_derivative_sqrt_bounds dd_bounds :
 Proof.
 rewrite has_bounded_second_derivative !bounded_on_int !nth_diff_strong_int /= => int_pos bounded.
 split => x ineq.
-  by rewrite diff2_sqrt (interval_arith_pos x int).
-by rewrite second_derivative_sqrt ?(interval_arith_pos x int) // bounded.
+  by rewrite diff2_sqrt (IA_pos x int).
+by rewrite second_derivative_sqrt ?(IA_pos x int) // bounded.
 Qed.
 
 Lemma second_derivative_compose_sqrt_bounds f f_bounds dd_bounds :
@@ -2630,8 +2630,8 @@ Lemma second_derivative_compose_sqrt_bounds f f_bounds dd_bounds :
 	has_bounded_second_derivative (\x. sqrt (f x)) int dd_bounds`.
 Proof.
 rewrite has_bounded_second_derivative !bounded_on_int !nth_diff_strong_int /= => f_bounded f_int df bounded.
-have f_pos: `!x. interval_arith x int ==> &0 < f x`.
-  by move => x ineq; rewrite (interval_arith_pos `f x` f_bounds) // f_bounded.
+have f_pos: `!x. IA x int ==> &0 < f x`.
+  by move => x ineq; rewrite (IA_pos `f x` f_bounds) // f_bounded.
 split => x ineq.
   by rewrite diff2_compose_sqrt df // f_pos.
 by rewrite second_derivative_compose_sqrt ?df ?f_pos // bounded.
@@ -2646,8 +2646,8 @@ Lemma second_derivative_acs_bounds dd_bounds :
 Proof.
 rewrite has_bounded_second_derivative !bounded_on_int !nth_diff_strong_int /= => int_abs bounded.
 split => x ineq.
-  by rewrite diff2_acs (interval_arith_abs x int).
-by rewrite second_derivative_acs ?(interval_arith_abs x int) // bounded.
+  by rewrite diff2_acs (IA_abs x int).
+by rewrite second_derivative_acs ?(IA_abs x int) // bounded.
 Qed.
 
 Lemma second_derivative_compose_acs_bounds f f_bounds dd_bounds :
@@ -2658,8 +2658,8 @@ Lemma second_derivative_compose_acs_bounds f f_bounds dd_bounds :
 	has_bounded_second_derivative (\x. acs (f x)) int dd_bounds`.
 Proof.
 rewrite has_bounded_second_derivative !bounded_on_int !nth_diff_strong_int /= => f_bounded f_abs df bounded.
-have fabs: `!x. interval_arith x int ==> abs (f x) < &1`.
-  by move => x ineq; rewrite (interval_arith_abs `f x` f_bounds) // f_bounded.
+have fabs: `!x. IA x int ==> abs (f x) < &1`.
+  by move => x ineq; rewrite (IA_abs `f x` f_bounds) // f_bounded.
 split => x ineq.
   by rewrite diff2_compose_acs df // fabs.
 by rewrite second_derivative_compose_acs ?df ?fabs // bounded.
@@ -2674,8 +2674,8 @@ Lemma second_derivative_asn_bounds dd_bounds :
 Proof.
 rewrite has_bounded_second_derivative !bounded_on_int !nth_diff_strong_int /= => int_abs bounded.
 split => x ineq.
-  by rewrite diff2_asn (interval_arith_abs x int).
-by rewrite second_derivative_asn ?(interval_arith_abs x int) // bounded.
+  by rewrite diff2_asn (IA_abs x int).
+by rewrite second_derivative_asn ?(IA_abs x int) // bounded.
 Qed.
 
 Lemma second_derivative_compose_asn_bounds f f_bounds dd_bounds :
@@ -2686,8 +2686,8 @@ Lemma second_derivative_compose_asn_bounds f f_bounds dd_bounds :
 	has_bounded_second_derivative (\x. asn (f x)) int dd_bounds`.
 Proof.
 rewrite has_bounded_second_derivative !bounded_on_int !nth_diff_strong_int /= => f_bounded f_abs df bounded.
-have fabs: `!x. interval_arith x int ==> abs (f x) < &1`.
-  by move => x ineq; rewrite (interval_arith_abs `f x` f_bounds) // f_bounded.
+have fabs: `!x. IA x int ==> abs (f x) < &1`.
+  by move => x ineq; rewrite (IA_abs `f x` f_bounds) // f_bounded.
 split => x ineq.
   by rewrite diff2_compose_asn df // fabs.
 by rewrite second_derivative_compose_asn ?df ?fabs // bounded.
@@ -2696,8 +2696,8 @@ Qed.
 
 (* matan *)
 
-Lemma interval_arith_gt x int f : `interval_arith x int /\ interval_gt f int ==> f < x`.
-Proof. by rewrite (pair_eq int) interval_arith interval_gt; arith. Qed.
+Lemma IA_gt x int f : `IA x int /\ interval_gt f int ==> f < x`.
+Proof. by rewrite (pair_eq int) IA interval_gt; arith. Qed.
 
 Lemma second_derivative_matan_bounds dd_bounds : 
 	`interval_gt (-- &1) int ==>
@@ -2706,8 +2706,8 @@ Lemma second_derivative_matan_bounds dd_bounds :
 Proof.
 rewrite has_bounded_second_derivative !bounded_on_int !nth_diff_strong_int /= => int_gt bounded.
 split => x ineq.
-  by rewrite diff2_matan (interval_arith_gt x int).
-by rewrite second_derivative_matan ?(interval_arith_gt x int) // bounded.
+  by rewrite diff2_matan (IA_gt x int).
+by rewrite second_derivative_matan ?(IA_gt x int) // bounded.
 Qed.
 
 Lemma second_derivative_compose_matan_bounds f f_bounds dd_bounds :
@@ -2718,8 +2718,8 @@ Lemma second_derivative_compose_matan_bounds f f_bounds dd_bounds :
 	has_bounded_second_derivative (\x. matan (f x)) int dd_bounds`.
 Proof.
 rewrite has_bounded_second_derivative !bounded_on_int !nth_diff_strong_int /= => f_bounded f_int df bounded.
-have f_ineq: `!x. interval_arith x int ==> -- &1 < f x`.
-  by move => x ineq; rewrite (interval_arith_gt `f x` f_bounds) // f_bounded.
+have f_ineq: `!x. IA x int ==> -- &1 < f x`.
+  by move => x ineq; rewrite (IA_gt `f x` f_bounds) // f_bounded.
 split => x ineq.
   by rewrite diff2_compose_matan df // f_ineq.
 by rewrite second_derivative_compose_matan ?df ?f_ineq // bounded.
@@ -2788,8 +2788,8 @@ Lemma second_derivative_div_bounds f g g_bounds dd_bounds :
 	  &2 * derivative g x * (derivative f x * g x - f x * derivative g x)) / g x pow 3) int dd_bounds ==>
 	has_bounded_second_derivative (\x. f x / g x) int dd_bounds`.
 rewrite has_bounded_second_derivative !bounded_on_int !nth_diff_strong_int => bg gn0 /= df dg b.
-have g0 : `!x. interval_arith x int ==> ~(g x = &0)`.
-  by move => x ineq; apply: interval_arith_not_zero; exists `g_bounds`; rewrite bg.
+have g0 : `!x. IA x int ==> ~(g x = &0)`.
+  by move => x ineq; apply: IA_not_zero; exists `g_bounds`; rewrite bg.
 split => x ineq; first by rewrite diff2_div g0 // df ?dg.
 by rewrite second_derivative_div ?g0 ?df ?dg // b.
 Qed.
@@ -2819,7 +2819,7 @@ rewrite nth_diff_strong_int nth_diff_strong nth_differentiable_on nth_differenti
   rewrite nth_derivative1 -TWO nth_derivative2 derivative_x /= derivative_const /=.
   by rewrite HAS_REAL_DERIVATIVE_CONST.
 rewrite nth_derivative2 derivative_x /= derivative_const bounded_on_int /=.
-by rewrite !interval_arith REAL_LE_REFL.
+by rewrite !IA REAL_LE_REFL.
 Qed.
 
 
@@ -2835,7 +2835,7 @@ rewrite nth_diff_strong_int nth_diff_strong nth_differentiable_on nth_differenti
     by rewrite nth_derivative0 -ONE nth_derivative1 derivative_const /= HAS_REAL_DERIVATIVE_CONST.
   by rewrite nth_derivative1 -TWO nth_derivative2 !derivative_const /= HAS_REAL_DERIVATIVE_CONST.
 rewrite nth_derivative2 !derivative_const /= bounded_on_int /=.
-by rewrite !interval_arith REAL_LE_REFL.
+by rewrite !IA REAL_LE_REFL.
 Qed.
 
 
@@ -2852,7 +2852,7 @@ Lemma taylor_f_bounds df dd lo hi t : `taylor_interval f x y z w (f_lo, f_hi) df
 	f_hi + t <= hi ==> lo <= f_lo - t ==>
 	bounded_on_int f (x, z) (lo, hi)`.
 move => taylor_f iabs_df iabs_dd t_ineq hi_ineq lo_ineq.
-rewrite bounded_on_int !interval_arith => p ineq.
+rewrite bounded_on_int !IA => p ineq.
 move: (taylor_lower_bound (EQ_SYM iabs_dd) taylor_f) (taylor_upper_bound (EQ_SYM iabs_dd) taylor_f).
 rewrite /= !real_div iabs_df => /(_ ineq) ineq1 /(_ ineq) ineq2.
 by move: ineq1 ineq2 lo_ineq hi_ineq t_ineq; arith.
@@ -2865,7 +2865,7 @@ Lemma taylor_df_bounds dd lo hi: `taylor_interval f x y z w f_bounds (df_lo, df_
 	lo <= df_lo - w * dd ==>
 	bounded_on_int (derivative f) (x, z) (lo, hi)`.
 move => taylor_f iabs_dd hi_ineq lo_ineq.
-rewrite bounded_on_int !interval_arith => p ineq.
+rewrite bounded_on_int !IA => p ineq.
 move: (taylor_derivative_lower_bound (EQ_SYM iabs_dd) taylor_f ineq).
 move: (taylor_derivative_upper_bound (EQ_SYM iabs_dd) taylor_f ineq).
 by move: lo_ineq hi_ineq; arith.
@@ -2880,8 +2880,8 @@ by rewrite f_bounded g_bounded.
 Qed.
 
 
-Lemma bounded_on_int_imp_interval_arith int : `bounded_on_int f int f_bounds ==>
-	interval_arith y int ==> interval_arith (f y) f_bounds`.
+Lemma bounded_on_int_imp_IA int : `bounded_on_int f int f_bounds ==>
+	IA y int ==> IA (f y) f_bounds`.
 rewrite bounded_on_int => bounded_f int_y.
 by rewrite bounded_f.
 Qed.
@@ -2895,8 +2895,8 @@ rewrite !taylor_interval cell_domain !andbA => [] [[ineq lin] dd] c i1 i2.
 rewrite lin andbT; split; first by move: c i1 i2; arith.
 move: dd; rewrite !has_bounded_second_derivative !nth_diff_strong_int !bounded_on_int => df.
 split => p int_p.
-  by rewrite df; move: int_p i1 i2; rewrite !"GEN_ALL interval_arith"; arith.
-by rewrite df; move: int_p i1 i2; rewrite !"GEN_ALL interval_arith"; arith.
+  by rewrite df; move: int_p i1 i2; rewrite !"GEN_ALL IA"; arith.
+by rewrite df; move: int_p i1 i2; rewrite !"GEN_ALL IA"; arith.
 Qed.
 
 

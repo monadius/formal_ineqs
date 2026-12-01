@@ -50,12 +50,12 @@ let th_rule = UNDISCH_ALL o PURE_REWRITE_RULE[GSYM IMP_IMP] o SPEC_ALL;;
 (* ----------------- *)
 
 let log_interval = (th_rule o prove)
-  (`interval_arith x (a, b) /\
+  (`IA x (a, b) /\
      &0 < a /\
      lo <= log a /\
      log b <= hi
-     ==> interval_arith (log x) (lo, hi)`,
-   REWRITE_TAC[interval_arith] THEN STRIP_TAC THEN
+     ==> IA (log x) (lo, hi)`,
+   REWRITE_TAC[IA] THEN STRIP_TAC THEN
      SUBGOAL_THEN `&0 < b /\ &0 < x` ASSUME_TAC THENL [ ASM_ARITH_TAC; ALL_TAC ] THEN
      CONJ_TAC THEN MATCH_MP_TAC REAL_LE_TRANS THENL [
        EXISTS_TAC `log a` THEN ASM_SIMP_TAC[LOG_MONO_LE];

@@ -568,7 +568,7 @@ let eval_lin_approx pp0 lin_approx_th =
   let th0 = lin_approx_th in
   let th1 = (UNDISCH_ALL o REWRITE_RULE[GSYM IMP_IMP] o MATCH_MP iffRL) th0 in
   let build_eval int_hyp =
-    let expr, b_var = dest_binary "interval_arith" int_hyp in
+    let expr, b_var = dest_binary "IA" int_hyp in
       (eval_constants pp0 o build_interval_fun) expr, b_var in
   let int_fs = map build_eval (hyp th1) in
     
@@ -679,7 +679,7 @@ let eval_second_bounded pp0 second_bounded_th =
 
   let th1 = INST[mk_pair (x_vector, z_vector), domain_var] th0 in
   let th2 = REWRITE_RULE[IN_INTERVAL; dimindex_array.(n)] th1 in
-  let th3 = REWRITE_RULE[gen_in_interval n; GSYM interval_arith] th2 in
+  let th3 = REWRITE_RULE[gen_in_interval n; GSYM IA] th2 in
   let th4 = (REWRITE_RULE[CONJ_ACI] o REWRITE_RULE (Array.to_list comp_thms_array.(n))) th3 in
   let final_th0 = (UNDISCH_ALL o MATCH_MP iffRL) th4 in
 
@@ -688,7 +688,7 @@ let eval_second_bounded pp0 second_bounded_th =
   let concl_ints = striplist dest_conj h2 in
 
   let i_funs = map (fun int -> 
-		      let expr, var = dest_interval_arith int in
+		      let expr, var = dest_IA int in
 			(eval_constants pp0 o build_interval_fun) expr, var) concl_ints in
 
   let rec split_rules i_list =
@@ -794,7 +794,7 @@ let eval_m_taylor_poly0 pp0 poly_tm =
 
 let mk_eval_function_eq pp0 eq_th =
   let expr_tm = (rand o concl) eq_th in
-  let tm0 = `!x:real^N. x IN interval [domain] ==> interval_arith (f x) f_bounds` in
+  let tm0 = `!x:real^N. x IN interval [domain] ==> IA (f x) f_bounds` in
   let n = (get_dim o fst o dest_abs) expr_tm in
   let x_vector = mk_vector_list (map (fun i -> x_vars_array.(i)) (1--n)) and
       z_vector = mk_vector_list (map (fun i -> z_vars_array.(i)) (1--n)) in
@@ -802,11 +802,11 @@ let mk_eval_function_eq pp0 eq_th =
       f_var = mk_var ("f", type_of expr_tm) in
   let th1 = (REWRITE_CONV[IN_INTERVAL] o subst[mk_pair(x_vector,z_vector), domain_var] o inst[ty, nty]) tm0 in
   let th2 = REWRITE_RULE [dimindex_array.(n)] th1 in
-  let th3 = REWRITE_RULE [gen_in_interval n; GSYM interval_arith] th2 in
+  let th3 = REWRITE_RULE [gen_in_interval n; GSYM IA] th2 in
   let th4 = (REWRITE_RULE[GSYM IMP_IMP; CONJ_ACI] o REWRITE_RULE (Array.to_list comp_thms_array.(n))) th3 in
   let final_th0 = (CONV_RULE ((RAND_CONV o ONCE_DEPTH_CONV) BETA_CONV) o INST[expr_tm, f_var]) th4 in
   let x_var, h_tm = (dest_forall o rand o concl) final_th0 in
-  let f_tm = (fst o dest_interval_arith o last o striplist dest_imp) h_tm in
+  let f_tm = (fst o dest_IA o last o striplist dest_imp) h_tm in
   let i_fun = (eval_constants pp0 o build_interval_fun) f_tm in
   let i_list = find_and_replace_all [i_fun] [] in
   let final_th = (PURE_REWRITE_RULE[SYM eq_th] o SYM) final_th0 in
@@ -860,8 +860,8 @@ let ITLIST2_EQ_SUM = prove(`!(f:A->B->real) l1 l2. LENGTH l1 <= LENGTH l2 ==>
      ASM_SIMP_TAC[ARITH_RULE `1 <= i ==> (i + 1) - 1 = SUC (i - 1)`; EL; TL]);;
 
 
-let interval_arith_abs_le = prove(`!x int y. interval_arith x int ==> iabs int <= y ==> abs x <= y`,
-   GEN_TAC THEN case THEN REWRITE_TAC[interval_arith; IABS'] THEN REAL_ARITH_TAC);;
+let IA_abs_le = prove(`!x int y. IA x int ==> iabs int <= y ==> abs x <= y`,
+   GEN_TAC THEN case THEN REWRITE_TAC[IA; IABS'] THEN REAL_ARITH_TAC);;
 
 
 let ALL_N_ALL2 = prove(`!P (l:(A)list) i0.
@@ -986,7 +986,7 @@ let M_TAYLOR_ERROR_ITLIST2 = prove(`!f domain y w dd_bounds_list error.
 	   ALL_TAC
 	 ] THEN
 	 REWRITE_TAC[partial2] THEN
-	 DISCH_THEN (MP_TAC o MATCH_MP interval_arith_abs_le) THEN
+	 DISCH_THEN (MP_TAC o MATCH_MP IA_abs_le) THEN
 	 DISCH_THEN MATCH_MP_TAC THEN REWRITE_TAC[REAL_LE_REFL];
        ALL_TAC
      ] THEN
@@ -1020,7 +1020,7 @@ let M_TAYLOR_ERROR_ITLIST2 = prove(`!f domain y w dd_bounds_list error.
        ALL_TAC
      ] THEN
      REWRITE_TAC[partial2] THEN
-     DISCH_THEN (MP_TAC o MATCH_MP interval_arith_abs_le) THEN
+     DISCH_THEN (MP_TAC o MATCH_MP IA_abs_le) THEN
      DISCH_THEN MATCH_MP_TAC THEN
      new_rewrite [] [] EL_BUTLAST THENL
      [
@@ -1083,7 +1083,7 @@ let M_TAYLOR_BOUND' =
 	  lo <= f_lo - a /\
 	  f_hi + a <= hi /\
 	  LENGTH w = dimindex (:N) /\ LENGTH d_bounds_list = dimindex (:N) ==>
-	      (!x. x IN interval [domain] ==> interval_arith (f x) (lo, hi))`,
+	      (!x. x IN interval [domain] ==> IA (f x) (lo, hi))`,
    REWRITE_TAC[GSYM m_bounded_on_int; m_taylor_interval; m_lin_approx; ALL_N_EL] THEN
      set_tac "s" `ITLIST2 _1 _2 _3 _4` THEN STRIP_TAC THEN
      SUBGOAL_THEN `diff2_domain domain (f:real^N->real)` ASSUME_TAC THENL
@@ -1116,7 +1116,7 @@ let M_TAYLOR_BOUND' =
        POP_ASSUM MP_TAC THEN ASM_REWRITE_TAC[IN_NUMSEG] THEN ARITH_TAC;
        ALL_TAC
      ] THEN
-     DISCH_THEN (MP_TAC o MATCH_MP interval_arith_abs_le) THEN
+     DISCH_THEN (MP_TAC o MATCH_MP IA_abs_le) THEN
      SUBGOAL_THEN `1 + x - 1 = x` (fun th -> REWRITE_TAC[th]) THENL
      [
        POP_ASSUM MP_TAC THEN REWRITE_TAC[IN_NUMSEG] THEN ARITH_TAC;
@@ -1136,7 +1136,7 @@ let M_TAYLOR_UPPER_BOUND' = prove(`m_taylor_interval f domain y (vector w) (f_lo
 					(!p. p IN interval [domain] ==> f p <= hi)`,
    STRIP_TAC THEN
      MP_TAC (INST[`f_lo - a:real`, `lo:real`] M_TAYLOR_BOUND') THEN
-     ASM_SIMP_TAC[interval_arith; REAL_LE_REFL]);;
+     ASM_SIMP_TAC[IA; REAL_LE_REFL]);;
 
 
 (* lower *)
@@ -1150,7 +1150,7 @@ let M_TAYLOR_LOWER_BOUND' = prove(`m_taylor_interval f domain y (vector w:real^N
 				    (!p. p IN interval [domain] ==> lo <= f p)`,
    STRIP_TAC THEN
      MP_TAC (INST[`f_hi + a:real`, `hi:real`] M_TAYLOR_BOUND') THEN
-     ASM_SIMP_TAC[interval_arith; REAL_LE_REFL]);;
+     ASM_SIMP_TAC[IA; REAL_LE_REFL]);;
 
 
 
@@ -1280,14 +1280,14 @@ let M_TAYLOR_PARTIAL_BOUND' =
 	  i IN 1..dimindex (:N) /\
 	  EL (i - 1) d_bounds_list = (df_lo, df_hi) /\
           (!x. x IN interval [domain] ==> all_n 1 dd_list 
-	     (\j int. interval_arith (if j <= i then partial2 j i f x else partial2 i j f x) int)) /\
+	     (\j int. IA (if j <= i then partial2 j i f x else partial2 i j f x) int)) /\
 	  LENGTH dd_list = dimindex (:N) /\
           LENGTH d_bounds_list = dimindex (:N) /\ 
           LENGTH w = dimindex (:N) /\
           ITLIST2 (\a b c. b * iabs a + c) dd_list w (&0) <= error /\
 	  df_hi + error <= hi ==>
 	  lo <= df_lo - error ==>
-	  (!x. x IN interval [domain] ==> interval_arith (partial i f x) (lo, hi))`,
+	  (!x. x IN interval [domain] ==> IA (partial i f x) (lo, hi))`,
    REWRITE_TAC[m_taylor_interval; m_lin_approx; ALL_N_EL; GSYM m_bounded_on_int] THEN
      set_tac "s" `ITLIST2 _1 _2 _3 _4` THEN REPEAT STRIP_TAC THEN
      SUBGOAL_THEN `1 <= i /\ i <= dimindex (:N)` (LABEL_TAC "i_in") THENL
@@ -1306,7 +1306,7 @@ let M_TAYLOR_PARTIAL_BOUND' =
      ASM_REWRITE_TAC[] THEN
      FIRST_X_ASSUM (MP_TAC o SPEC `i - 1`) THEN
      ASM_SIMP_TAC[ARITH_RULE `1 <= i /\ i <= n ==> i - 1 < n`] THEN
-     ASM_SIMP_TAC[ARITH_RULE `1 <= i ==> 1 + i - 1 = i`; interval_arith] THEN
+     ASM_SIMP_TAC[ARITH_RULE `1 <= i ==> 1 + i - 1 = i`; IA] THEN
      DISCH_THEN (fun th -> ALL_TAC) THEN
      REWRITE_TAC[m_taylor_partial_error] THEN REPEAT STRIP_TAC THEN
      MATCH_MP_TAC REAL_LE_TRANS THEN EXISTS_TAC `s:real` THEN ASM_REWRITE_TAC[] THEN
@@ -1327,7 +1327,7 @@ let M_TAYLOR_PARTIAL_BOUND' =
      POP_ASSUM MP_TAC THEN REWRITE_TAC[IN_NUMSEG] THEN DISCH_TAC THEN
      ASM_SIMP_TAC[ARITH_RULE `1 <= j /\ j <= n ==> j - 1 < n`] THEN
      ASM_SIMP_TAC[ARITH_RULE `!i. 1 <= i ==> 1 + i - 1 = i`; GSYM partial2] THEN
-     DISCH_THEN (MP_TAC o MATCH_MP interval_arith_abs_le) THEN
+     DISCH_THEN (MP_TAC o MATCH_MP IA_abs_le) THEN
      COND_CASES_TAC THEN TRY (DISCH_THEN MATCH_MP_TAC THEN REWRITE_TAC[REAL_LE_REFL]) THEN
      new_rewrite [] [] mixed_second_partials THENL
      [
@@ -1344,7 +1344,7 @@ let M_TAYLOR_PARTIAL_UPPER' =
 	  i IN 1..dimindex (:N) /\
 	  EL (i - 1) d_bounds_list = (df_lo, df_hi) /\
           (!x. x IN interval [domain] ==> all_n 1 dd_list 
-	     (\j int. interval_arith (if j <= i then partial2 j i f x else partial2 i j f x) int)) /\
+	     (\j int. IA (if j <= i then partial2 j i f x else partial2 i j f x) int)) /\
 	  LENGTH dd_list = dimindex (:N) /\
           LENGTH d_bounds_list = dimindex (:N) /\ 
           LENGTH w = dimindex (:N) /\
@@ -1353,7 +1353,7 @@ let M_TAYLOR_PARTIAL_UPPER' =
 	  (!x. x IN interval [domain] ==> partial i f x <= hi)`,
    REPEAT STRIP_TAC THEN
      MP_TAC (INST[`df_lo - error`, `lo:real`] M_TAYLOR_PARTIAL_BOUND') THEN ASM_REWRITE_TAC[REAL_LE_REFL] THEN
-     ASM_SIMP_TAC[interval_arith]);;
+     ASM_SIMP_TAC[IA]);;
 
 
 (* lower *)
@@ -1362,7 +1362,7 @@ let M_TAYLOR_PARTIAL_LOWER' =
 	  i IN 1..dimindex (:N) /\
 	  EL (i - 1) d_bounds_list = (df_lo, df_hi) /\
           (!x. x IN interval [domain] ==> all_n 1 dd_list 
-	     (\j int. interval_arith (if j <= i then partial2 j i f x else partial2 i j f x) int)) /\
+	     (\j int. IA (if j <= i then partial2 j i f x else partial2 i j f x) int)) /\
 	  LENGTH dd_list = dimindex (:N) /\
           LENGTH d_bounds_list = dimindex (:N) /\ 
           LENGTH w = dimindex (:N) /\
@@ -1371,7 +1371,7 @@ let M_TAYLOR_PARTIAL_LOWER' =
 	  (!x. x IN interval [domain] ==> lo <= partial i f x)`,
    REPEAT STRIP_TAC THEN
      MP_TAC (INST[`df_hi + error`, `hi:real`] M_TAYLOR_PARTIAL_BOUND') THEN ASM_REWRITE_TAC[REAL_LE_REFL] THEN
-     ASM_SIMP_TAC[interval_arith]);;
+     ASM_SIMP_TAC[IA]);;
 
 
 

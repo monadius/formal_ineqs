@@ -111,7 +111,7 @@ let asn_neg_hi_th = (th_rule o prove)
      (float_num T n e) / r <= t /\
      atn t <= hi
      ==> asn (float_num T n e) <= hi`,
-   REWRITE_TAC[interval_arith; FLOAT_NEG_T; REAL_POW_NEG; ARITH_RULE `EVEN 2`] THEN STRIP_TAC THEN
+   REWRITE_TAC[IA; FLOAT_NEG_T; REAL_POW_NEG; ARITH_RULE `EVEN 2`] THEN STRIP_TAC THEN
      ASSUME_TAC (SPECL[`n:num`; `e:num`] FLOAT_F_POS) THEN
      ABBREV_TAC `x = float_num F n e` THEN
      ASM_SIMP_TAC[ASN_ATN; REAL_ARITH `&0 <= x /\ -- &1 < --x ==> -- &1 < --x /\ --x < &1`] THEN
@@ -162,31 +162,31 @@ let asn_neg_lo_th = (th_rule o prove)
 let acs_hi_th = (th_rule o prove)
   (`(x <= &1 <=> T) /\
      (-- &1 <= x <=> T) /\
-     interval_arith (pi / &2) (a, b) /\
+     IA (pi / &2) (a, b) /\
      c <= asn x /\
      b - c <= hi
      ==> acs x <= hi`,
-   REWRITE_TAC[interval_arith] THEN STRIP_TAC THEN 
+   REWRITE_TAC[IA] THEN STRIP_TAC THEN 
      ASM_SIMP_TAC[ACS_ASN] THEN ASM_ARITH_TAC);;
 
 let acs_lo_th = (th_rule o prove)
   (`(x <= &1 <=> T) /\
      (-- &1 <= x <=> T) /\
-     interval_arith (pi / &2) (a, b) /\
+     IA (pi / &2) (a, b) /\
      asn x <= c /\
      lo <= a - c
      ==> lo <= acs x`,
-   REWRITE_TAC[interval_arith] THEN STRIP_TAC THEN 
+   REWRITE_TAC[IA] THEN STRIP_TAC THEN 
      ASM_SIMP_TAC[ACS_ASN] THEN ASM_ARITH_TAC);;
 
 let asn_interval = (th_rule o prove)
-  (`interval_arith x (a, b) /\ 
+  (`IA x (a, b) /\ 
      (-- &1 <= a <=> T) /\
      (b <= &1 <=> T) /\
      lo <= asn a /\
      asn b <= hi
-     ==> interval_arith (asn x) (lo, hi)`,
-   REWRITE_TAC[interval_arith] THEN STRIP_TAC THEN CONJ_TAC THENL [
+     ==> IA (asn x) (lo, hi)`,
+   REWRITE_TAC[IA] THEN STRIP_TAC THEN CONJ_TAC THENL [
      MATCH_MP_TAC REAL_LE_TRANS THEN EXISTS_TAC `asn a` THEN ASM_REWRITE_TAC[] THEN
        MATCH_MP_TAC ASN_MONO_LE THEN ASM_ARITH_TAC;
      MATCH_MP_TAC REAL_LE_TRANS THEN EXISTS_TAC `asn b` THEN ASM_REWRITE_TAC[] THEN
@@ -194,13 +194,13 @@ let asn_interval = (th_rule o prove)
    ]);;
 
 let acs_interval = (th_rule o prove)
-  (`interval_arith x (a, b) /\ 
+  (`IA x (a, b) /\ 
      (-- &1 <= a <=> T) /\
      (b <= &1 <=> T) /\
      lo <= acs b /\
      acs a <= hi
-     ==> interval_arith (acs x) (lo, hi)`,
-   REWRITE_TAC[interval_arith] THEN STRIP_TAC THEN CONJ_TAC THENL [
+     ==> IA (acs x) (lo, hi)`,
+   REWRITE_TAC[IA] THEN STRIP_TAC THEN CONJ_TAC THENL [
      MATCH_MP_TAC REAL_LE_TRANS THEN EXISTS_TAC `acs b` THEN ASM_REWRITE_TAC[] THEN
        MATCH_MP_TAC ACS_MONO_LE THEN ASM_ARITH_TAC;
      MATCH_MP_TAC REAL_LE_TRANS THEN EXISTS_TAC `acs a` THEN ASM_REWRITE_TAC[] THEN
@@ -208,16 +208,16 @@ let acs_interval = (th_rule o prove)
    ]);;
 
 let acs_interval2 = (th_rule o prove)
-  (`interval_arith x (a, b) /\ 
+  (`IA x (a, b) /\ 
      (-- &1 <= a <=> T) /\
      (b <= &1 <=> T) /\
-     interval_arith (pi / &2) (low, high) /\
+     IA (pi / &2) (low, high) /\
      asn b <= t /\
      lo <= low - t /\
      r <= asn a /\
      high - r <= hi
-     ==> interval_arith (acs x) (lo, hi)`,
-   REWRITE_TAC[interval_arith] THEN STRIP_TAC THEN
+     ==> IA (acs x) (lo, hi)`,
+   REWRITE_TAC[IA] THEN STRIP_TAC THEN
      SUBGOAL_THEN `-- &1 <= x /\ x <= &1` ASSUME_TAC THENL [
        ASM_ARITH_TAC;
        ALL_TAC
@@ -361,7 +361,7 @@ let float_acs_lo pp x_tm =
 (* ---------------------------- *)
 
 let float_interval_asn pp x_th =
-  let x_tm, bounds = dest_interval_arith (concl x_th) in
+  let x_tm, bounds = dest_IA (concl x_th) in
   let ltm, b_tm = dest_comb bounds in
   let a_tm = rand ltm in
   let flag1, cmp1 = float_prove_le neg_one_float a_tm in
@@ -378,7 +378,7 @@ let float_interval_asn pp x_th =
       failwith ("float_interval_asn: x < -1 or x > 1: " ^ string_of_term (concl x_th));;
 
 let float_interval_acs pp x_th =
-  let x_tm, bounds = dest_interval_arith (concl x_th) in
+  let x_tm, bounds = dest_IA (concl x_th) in
   let ltm, b_tm = dest_comb bounds in
   let a_tm = rand ltm in
   let flag1, cmp1 = float_prove_le neg_one_float a_tm in
@@ -396,7 +396,7 @@ let float_interval_acs pp x_th =
 
 (* UNUSED *)
 let float_interval_acs2 pp x_th =
-  let x_tm, bounds = dest_interval_arith (concl x_th) in
+  let x_tm, bounds = dest_IA (concl x_th) in
   let ltm, b_tm = dest_comb bounds in
   let a_tm = rand ltm in
   let flag1, cmp1 = float_prove_le neg_one_float a_tm in

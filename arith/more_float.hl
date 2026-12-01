@@ -156,11 +156,11 @@ let float_interval_scale pp c_tm th =
 
 
 let FLOAT_INTERVAL_LT0' = (UNDISCH_ALL o prove)
-  (`interval_arith x (lo, hi) ==> (hi < &0 <=> T) ==> x < &0`,
-   REWRITE_TAC[interval_arith] THEN REAL_ARITH_TAC);;
+  (`IA x (lo, hi) ==> (hi < &0 <=> T) ==> x < &0`,
+   REWRITE_TAC[IA] THEN REAL_ARITH_TAC);;
 
 let float_interval_lt0 th =
-  let x_tm, bounds = dest_interval_arith (concl th) in
+  let x_tm, bounds = dest_IA (concl th) in
   let lo_tm, hi_tm = dest_pair bounds in
   let lt0_th = float_lt0 hi_tm in
   let _ = ((rand o concl) lt0_th = t_const) || failwith "float_interval_lt0: &0 <= hi" in
@@ -357,8 +357,8 @@ let float_interval_inv =
 (* Explicit representation of inv(&2) *)
 let float_inv2_th =
   let one_float_eq_one = FLOAT_TO_NUM_CONV one_float in
-  let inv2_eq_lemma = prove(`interval_arith (&2 * x) (&1, &1) ==> inv (&2) = x`,
-			    REWRITE_TAC[interval_arith] THEN CONV_TAC REAL_FIELD) in
+  let inv2_eq_lemma = prove(`IA (&2 * x) (&1, &1) ==> inv (&2) = x`,
+			    REWRITE_TAC[IA] THEN CONV_TAC REAL_FIELD) in
   let half_tm = (fst o dest_pair o rand o concl) (float_interval_inv 1 two_interval) in
   let half_interval = mk_const_interval half_tm in
   let mul_th = REWRITE_RULE[one_float_eq_one] (float_interval_mul 2 two_interval half_interval) in
@@ -403,18 +403,18 @@ let norm_lin_approx th eq_th =
 
 
 
-let BOUNDED_ON_INT = (UNDISCH_ALL o prove)(`(!x. interval_arith x int ==> 
-					       interval_arith (f x) f_bounds) 
+let BOUNDED_ON_INT = (UNDISCH_ALL o prove)(`(!x. IA x int ==> 
+					       IA (f x) f_bounds) 
 			   ==> bounded_on_int f int f_bounds`,
-  REWRITE_TAC[bounded_on_int; interval_arith]);;
+  REWRITE_TAC[bounded_on_int; IA]);;
 
 
 let BOUNDED_ON_INT_DEST = (UNDISCH_ALL o prove)(`bounded_on_int f int f_bounds ==>
-			(!x. interval_arith x int ==> interval_arith (f x) f_bounds)`,
-  REWRITE_TAC[bounded_on_int; interval_arith]);;
+			(!x. IA x int ==> IA (f x) f_bounds)`,
+  REWRITE_TAC[bounded_on_int; IA]);;
 
 
-(* Given a theorem (interval_arith x int |- interval_arith (f x) f_bounds), yields
+(* Given a theorem (IA x int |- IA (f x) f_bounds), yields
    |- bounded_on_int (\x. f x) int f_bounds *)
 let mk_bounded_on_int th =
   let int_tm = (rand o hd o hyp) th in

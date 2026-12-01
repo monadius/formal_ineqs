@@ -73,14 +73,14 @@ let reduce_float =
 
 let bound_low_trans = prove
   (`x * (p1 - x * p2) <= e ==>
-     interval_arith a (&0, p1) /\
-     interval_arith p2 (&0, b) /\
+     IA a (&0, p1) /\
+     IA p2 (&0, b) /\
      &0 <= x /\
      x * b <= n /\
      t <= a - n /\
      r <= x * t
      ==> r <= e`, 
-   REWRITE_TAC[interval_arith] THEN REPEAT STRIP_TAC THEN
+   REWRITE_TAC[IA] THEN REPEAT STRIP_TAC THEN
      MATCH_MP_TAC REAL_LE_TRANS THEN EXISTS_TAC `x * (p1 - x * p2)` THEN ASM_REWRITE_TAC[] THEN
      MATCH_MP_TAC REAL_LE_TRANS THEN EXISTS_TAC `x * (a - n)` THEN CONJ_TAC THENL [
        MATCH_MP_TAC REAL_LE_TRANS THEN EXISTS_TAC `x * t` THEN ASM_REWRITE_TAC[] THEN
@@ -94,14 +94,14 @@ let bound_low_trans = prove
 	 
 let bound_high_trans = prove
   (`e <= x * (p1 - x * p2) ==>
-     interval_arith p1 (&0, a) /\
-     interval_arith b (&0, p2) /\
+     IA p1 (&0, a) /\
+     IA b (&0, p2) /\
      &0 <= x /\
      n <= x * b /\
      a - n <= t /\
      x * t <= r
      ==> e <= r`, 
-   REWRITE_TAC[interval_arith] THEN REPEAT STRIP_TAC THEN
+   REWRITE_TAC[IA] THEN REPEAT STRIP_TAC THEN
      MATCH_MP_TAC REAL_LE_TRANS THEN EXISTS_TAC `x * (p1 - x * p2)` THEN ASM_REWRITE_TAC[] THEN
      MATCH_MP_TAC REAL_LE_TRANS THEN EXISTS_TAC `x * (a - n)` THEN CONJ_TAC THENL [
        MATCH_MP_TAC REAL_LE_LMUL THEN ASM_REWRITE_TAC[] THEN

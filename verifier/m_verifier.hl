@@ -39,19 +39,19 @@ let mk_real_vars n name = map (fun i -> mk_var (sprintf "%s%d" name i, real_ty))
 (*************************************)
 
 let BOUNDED_INTERVAL_ARITH_IMP_HI' = (MY_RULE o prove)
-  (`(!x. x IN interval [domain] ==> interval_arith (f x) (lo, hi)) ==>
-     (!x. x IN interval [domain] ==> f x <= hi)`, SIMP_TAC[interval_arith]);;
+  (`(!x. x IN interval [domain] ==> IA (f x) (lo, hi)) ==>
+     (!x. x IN interval [domain] ==> f x <= hi)`, SIMP_TAC[IA]);;
 
 let BOUNDED_INTERVAL_ARITH_IMP_LO' = (MY_RULE o prove)
-  (`(!x. x IN interval [domain] ==> interval_arith (f x) (lo, hi)) ==>
-     (!x. x IN interval [domain] ==> lo <= f x)`, SIMP_TAC[interval_arith]);;
+  (`(!x. x IN interval [domain] ==> IA (f x) (lo, hi)) ==>
+     (!x. x IN interval [domain] ==> lo <= f x)`, SIMP_TAC[IA]);;
 
 
-let eval_interval_arith_hi n bound_th =
+let eval_IA_hi n bound_th =
   let tm0 = (snd o dest_forall o concl) bound_th in
   let int_tm, concl_tm = dest_comb tm0 in
   let domain_tm = (rand o rator o rand o rand o rand) int_tm in
-  let ltm, bounds_tm = dest_interval_arith concl_tm in
+  let ltm, bounds_tm = dest_IA concl_tm in
   let f_tm, (lo_tm, hi_tm) = rator ltm, dest_pair bounds_tm in
   let f_var = mk_var ("f", type_of f_tm) and
       domain_var = mk_var ("domain", type_of domain_tm) in
@@ -60,11 +60,11 @@ let eval_interval_arith_hi n bound_th =
        inst_first_type_var n_type_array.(n)) BOUNDED_INTERVAL_ARITH_IMP_HI';;
 
 
-let eval_interval_arith_lo n bound_th =
+let eval_IA_lo n bound_th =
   let tm0 = (snd o dest_forall o concl) bound_th in
   let int_tm, concl_tm = dest_comb tm0 in
   let domain_tm = (rand o rator o rand o rand o rand) int_tm in
-  let ltm, bounds_tm = dest_interval_arith concl_tm in
+  let ltm, bounds_tm = dest_IA concl_tm in
   let f_tm, (lo_tm, hi_tm) = rator ltm, dest_pair bounds_tm in
   let f_var = mk_var ("f", type_of f_tm) and
       domain_var = mk_var ("domain", type_of domain_tm) in
@@ -283,13 +283,13 @@ let M_CELL_PASS_LEMMA' = MY_RULE M_CELL_PASS_LEMMA and
     M_CELL_LIST_PASS1_LEMMA' = MY_RULE M_CELL_LIST_PASS1_LEMMA;;
 
 let M_CELL_PASS_INTERVAL_LEMMA' = (MY_RULE o prove)
-  (`(!x. x IN interval [domain] ==> interval_arith (f x) (lo, hi)) /\ hi < &0 ==> m_cell_pass f domain`,
-   REWRITE_TAC[interval_arith] THEN STRIP_TAC THEN MATCH_MP_TAC M_CELL_PASS_LEMMA THEN
+  (`(!x. x IN interval [domain] ==> IA (f x) (lo, hi)) /\ hi < &0 ==> m_cell_pass f domain`,
+   REWRITE_TAC[IA] THEN STRIP_TAC THEN MATCH_MP_TAC M_CELL_PASS_LEMMA THEN
      ASM_SIMP_TAC[]);;
 
 let M_CELL_LIST_PASS1_INTERVAL_LEMMA' = (MY_RULE o prove)
-  (`(!x. x IN interval [domain] ==> interval_arith (f x) (lo, hi)) /\ hi < &0 ==> m_cell_list_pass [f] domain`,
-   REWRITE_TAC[interval_arith] THEN STRIP_TAC THEN MATCH_MP_TAC M_CELL_LIST_PASS1_LEMMA THEN
+  (`(!x. x IN interval [domain] ==> IA (f x) (lo, hi)) /\ hi < &0 ==> m_cell_list_pass [f] domain`,
+   REWRITE_TAC[IA] THEN STRIP_TAC THEN MATCH_MP_TAC M_CELL_LIST_PASS1_LEMMA THEN
      ASM_SIMP_TAC[]);;
 
 
@@ -336,7 +336,7 @@ let m_taylor_cell_pass0 n bound_th =
   let tm0 = (snd o dest_forall o concl) bound_th in
   let int_tm, concl_tm = dest_comb tm0 in
   let domain_tm = (rand o rator o rand o rand o rand) int_tm in
-  let ltm, bounds_tm = dest_interval_arith concl_tm in
+  let ltm, bounds_tm = dest_IA concl_tm in
   let f_tm, (lo_tm, hi_tm) = rator ltm, dest_pair bounds_tm in
   let f_var = mk_var ("f", type_of f_tm) and
       domain_var = mk_var ("domain", type_of domain_tm) in
@@ -349,7 +349,7 @@ let m_taylor_cell_list_pass0 n bound_th =
   let tm0 = (snd o dest_forall o concl) bound_th in
   let int_tm, concl_tm = dest_comb tm0 in
   let domain_tm = (rand o rator o rand o rand o rand) int_tm in
-  let ltm, bounds_tm = dest_interval_arith concl_tm in
+  let ltm, bounds_tm = dest_IA concl_tm in
   let f_tm, (lo_tm, hi_tm) = rator ltm, dest_pair bounds_tm in
   let f_var = mk_var ("f", type_of f_tm) and
       domain_var = mk_var ("domain", type_of domain_tm) in
@@ -1286,9 +1286,9 @@ let m_verify_raw (report_start, total_size) n pp fs certificate domain_th0 th_li
       let gen_mono m =
 	if m.df0_flag then
 	  if m.decr_flag then
-	    eval_interval_arith_hi n (fs.df m.variable pp xx zz)
+	    eval_IA_hi n (fs.df m.variable pp xx zz)
 	  else
-	    eval_interval_arith_lo n (fs.df m.variable pp xx zz)
+	    eval_IA_lo n (fs.df m.variable pp xx zz)
 	else
 	  if m.decr_flag then
 	    eval_m_taylor_partial_upper n pp m.variable taylor_th
@@ -1349,7 +1349,7 @@ let m_verify_raw (report_start, total_size) n pp fs certificate domain_th0 th_li
 		  let xx, zz = dest_pair domain in
 		  let diff2_th = fs.diff2_f xx zz in
 		  let partial2_th = fs.ddf (i + 1) (i + 1) pp xx zz in
-		  let lo_partial2_th = eval_interval_arith_lo n partial2_th in
+		  let lo_partial2_th = eval_IA_lo n partial2_th in
 		    m_convex_pass n (i + 1) diff2_th lo_partial2_th th1 th2
 		else
 		  m_glue_cells n (i + 1) th1 th2
@@ -1468,9 +1468,9 @@ let m_p_verify_raw (report_start, total_size) n p_split fs certificate domain_th
       let gen_mono m =
 	if m.df0_flag then
 	  if m.decr_flag then
-	    eval_interval_arith_hi n (fs.df m.variable p_stat.pp xx zz)
+	    eval_IA_hi n (fs.df m.variable p_stat.pp xx zz)
 	  else
-	    eval_interval_arith_lo n (fs.df m.variable p_stat.pp xx zz)
+	    eval_IA_lo n (fs.df m.variable p_stat.pp xx zz)
 	else
 	  if m.decr_flag then
 	    eval_m_taylor_partial_upper n p_stat.pp m.variable taylor_th
@@ -1529,7 +1529,7 @@ let m_p_verify_raw (report_start, total_size) n p_split fs certificate domain_th
 		  let xx, zz = dest_pair domain in
 		  let diff2_th = fs.diff2_f xx zz in
 		  let partial2_th = fs.ddf (i + 1) (i + 1) p_stat.pp xx zz in
-		  let lo_partial2_th = eval_interval_arith_lo n partial2_th in
+		  let lo_partial2_th = eval_IA_lo n partial2_th in
 		    m_convex_pass n (i + 1) diff2_th lo_partial2_th th1 th2
 		else
 		  m_glue_cells n (i + 1) th1 th2
@@ -1648,9 +1648,9 @@ let m_verify_disj_raw (report_start, total_size) n pp fs_list certificate domain
       let gen_mono m =
 	if m.df0_flag then
 	  if m.decr_flag then
-	    eval_interval_arith_hi n (fs.df m.variable pp xx zz)
+	    eval_IA_hi n (fs.df m.variable pp xx zz)
 	  else
-	    eval_interval_arith_lo n (fs.df m.variable pp xx zz)
+	    eval_IA_lo n (fs.df m.variable pp xx zz)
 	else
 	  if m.decr_flag then
 	    eval_m_taylor_partial_upper n pp m.variable taylor_th
@@ -1718,7 +1718,7 @@ let m_verify_disj_raw (report_start, total_size) n pp fs_list certificate domain
 		  let xx, zz = dest_pair domain in
 		  let diff2_th = fs.diff2_f xx zz in
 		  let partial2_th = fs.ddf (i + 1) (i + 1) pp xx zz in
-		  let lo_partial2_th = eval_interval_arith_lo n partial2_th in
+		  let lo_partial2_th = eval_IA_lo n partial2_th in
 		    m_convex_pass n (i + 1) diff2_th lo_partial2_th th1 th2
 		  *)
 		else

@@ -387,8 +387,8 @@ let mk_float_domain pp (xx_tm, zz_tm) =
       map (fun f -> eval_interval_fun pp f [] []) i_funs in
   let xx_ints = get_intervals xx_list and
       zz_ints = get_intervals zz_list in
-  let xx_ineqs = map (CONJUNCT1 o ONCE_REWRITE_RULE[interval_arith]) xx_ints and
-      zz_ineqs = map (CONJUNCT2 o ONCE_REWRITE_RULE[interval_arith]) zz_ints in
+  let xx_ineqs = map (CONJUNCT1 o ONCE_REWRITE_RULE[IA]) xx_ints and
+      zz_ineqs = map (CONJUNCT2 o ONCE_REWRITE_RULE[IA]) zz_ints in
   let a_vals = map (lhand o concl) xx_ineqs and
       b_vals = map (rand o concl) zz_ineqs in
   let a_vars = mk_real_vars n "a" and

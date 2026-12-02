@@ -46,16 +46,16 @@ let th_rule = UNDISCH_ALL o PURE_REWRITE_RULE[real_zero] o
   PURE_REWRITE_RULE[GSYM IMP_IMP; GSYM float1_eq; GSYM float_neg1_eq] o SPEC_ALL;;
 
 let asn_pos_hi_th = (th_rule o prove)
-  (`float_num F n e pow 2 <= b /\
+  (`FL F n e pow 2 <= b /\
      c <= &1 - b /\
      r <= sqrt c /\
      (real_zero < r <=> T) /\
-     (float_num F n e) / r <= t /\
+     (FL F n e) / r <= t /\
      atn t <= hi
-     ==> asn (float_num F n e) <= hi`,
+     ==> asn (FL F n e) <= hi`,
    REWRITE_TAC[real_zero] THEN STRIP_TAC THEN
      ASSUME_TAC (SPECL[`n:num`; `e:num`] FLOAT_F_POS) THEN
-     ABBREV_TAC `x = float_num F n e` THEN
+     ABBREV_TAC `x = FL F n e` THEN
      SUBGOAL_THEN `-- &1 < x /\ x < &1` ASSUME_TAC THENL [
        REWRITE_TAC[REAL_ARITH `(-- &1 < x /\ x < &1) <=> (abs x < abs (&1))`] THEN
 	 REWRITE_TAC[REAL_LT_SQUARE_ABS; REAL_ARITH `&1 pow 2 = &1`] THEN
@@ -76,16 +76,16 @@ let asn_pos_hi_th = (th_rule o prove)
      MATCH_MP_TAC SQRT_MONO_LE THEN ASM_ARITH_TAC);;
 
 let asn_pos_lo_th = (th_rule o prove)
-  (`b <= float_num F n e pow 2 /\
+  (`b <= FL F n e pow 2 /\
      &1 - b <= c /\
      sqrt c <= r /\
-     (float_num F n e < &1 <=> T) /\
-     t <= (float_num F n e) / r /\
+     (FL F n e < &1 <=> T) /\
+     t <= (FL F n e) / r /\
      lo <= atn t
-     ==> lo <= asn (float_num F n e)`,
+     ==> lo <= asn (FL F n e)`,
    REWRITE_TAC[] THEN STRIP_TAC THEN
      ASSUME_TAC (SPECL[`n:num`; `e:num`] FLOAT_F_POS) THEN
-     ABBREV_TAC `x = float_num F n e` THEN
+     ABBREV_TAC `x = FL F n e` THEN
      SUBGOAL_THEN `-- &1 < x /\ x < &1` ASSUME_TAC THENL [
        ASM_ARITH_TAC;
        ALL_TAC
@@ -104,16 +104,16 @@ let asn_pos_lo_th = (th_rule o prove)
      MATCH_MP_TAC SQRT_MONO_LE THEN ASM_ARITH_TAC);;
 
 let asn_neg_hi_th = (th_rule o prove)
-  (`b <= float_num T n e pow 2 /\
+  (`b <= FL T n e pow 2 /\
      &1 - b <= c /\
      sqrt c <= r /\
-     (-- &1 < float_num T n e <=> T) /\
-     (float_num T n e) / r <= t /\
+     (-- &1 < FL T n e <=> T) /\
+     (FL T n e) / r <= t /\
      atn t <= hi
-     ==> asn (float_num T n e) <= hi`,
+     ==> asn (FL T n e) <= hi`,
    REWRITE_TAC[IA; FLOAT_NEG_T; REAL_POW_NEG; ARITH_RULE `EVEN 2`] THEN STRIP_TAC THEN
      ASSUME_TAC (SPECL[`n:num`; `e:num`] FLOAT_F_POS) THEN
-     ABBREV_TAC `x = float_num F n e` THEN
+     ABBREV_TAC `x = FL F n e` THEN
      ASM_SIMP_TAC[ASN_ATN; REAL_ARITH `&0 <= x /\ -- &1 < --x ==> -- &1 < --x /\ --x < &1`] THEN
      MATCH_MP_TAC REAL_LE_TRANS THEN EXISTS_TAC `atn t` THEN ASM_REWRITE_TAC[ATN_MONO_LE_EQ] THEN
      MATCH_MP_TAC REAL_LE_TRANS THEN EXISTS_TAC `--x / r` THEN ASM_REWRITE_TAC[real_div] THEN
@@ -129,16 +129,16 @@ let asn_neg_hi_th = (th_rule o prove)
      MATCH_MP_TAC SQRT_MONO_LE THEN ASM_ARITH_TAC);;
 
 let asn_neg_lo_th = (th_rule o prove)
-  (`float_num T n e pow 2 <= b /\
+  (`FL T n e pow 2 <= b /\
      c <= &1 - b /\
      r <= sqrt c /\
      (real_zero < r <=> T) /\
-     t <= (float_num T n e) / r /\
+     t <= (FL T n e) / r /\
      lo <= atn t
-     ==> lo <= asn (float_num T n e)`,
+     ==> lo <= asn (FL T n e)`,
    REWRITE_TAC[real_zero; FLOAT_NEG_T; REAL_POW_NEG; ARITH_RULE `EVEN 2`] THEN STRIP_TAC THEN
      ASSUME_TAC (SPECL[`n:num`; `e:num`] FLOAT_F_POS) THEN
-     ABBREV_TAC `x = float_num F n e` THEN
+     ABBREV_TAC `x = FL F n e` THEN
      SUBGOAL_THEN `-- &1 < --x /\ --x < &1` ASSUME_TAC THENL [
        REWRITE_TAC[REAL_ARITH `(-- &1 < --x /\ --x < &1) <=> (abs x < abs (&1))`] THEN
 	 REWRITE_TAC[REAL_LT_SQUARE_ABS; REAL_ARITH `&1 pow 2 = &1`] THEN

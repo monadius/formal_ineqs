@@ -75,8 +75,8 @@ let neg_pi_le_pi_lo_array =
 
 (* Theorems of the form: |- &2 * pi <= high, |- &0 <= low *)
 let two_pi_high, two_pi_low =
-  let interval_pos = prove(`IA x (float_num F n e, f) 
-			   ==> x <= f /\ &0 <= (float_num F n e)`,
+  let interval_pos = prove(`IA x (FL F n e, f) 
+			   ==> x <= f /\ &0 <= (FL F n e)`,
 			   REWRITE_TAC[IA] THEN 
 			     MP_TAC (SPECL[`n:num`; `e:num`] FLOAT_F_POS) THEN
 			     REAL_ARITH_TAC) in

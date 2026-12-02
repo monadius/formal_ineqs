@@ -92,13 +92,13 @@ type poly_coeff = {
 
 (* Creates polynomial coefficients from the given list of constant expressions *)
 let mk_poly_coeffs = 
-  let interval_pos = prove(`IA x (float_num F n e, f) 
-			   ==> IA x (&0, f) /\ IA (float_num F n e) (&0, x)`,
+  let interval_pos = prove(`IA x (FL F n e, f) 
+			   ==> IA x (&0, f) /\ IA (FL F n e) (&0, x)`,
 			   REWRITE_TAC[IA] THEN 
 			     MP_TAC (SPECL[`n:num`; `e:num`] FLOAT_F_POS) THEN
 			     REAL_ARITH_TAC) and
-      interval_neg = prove(`IA x (f, float_num T n e) 
-			   ==> IA x (f, &0) /\ IA (float_num T n e) (x, &0)`,
+      interval_neg = prove(`IA x (f, FL T n e) 
+			   ==> IA x (f, &0) /\ IA (FL T n e) (x, &0)`,
 			   REWRITE_TAC[IA] THEN 
 			     MP_TAC (SPECL[`n:num`; `e:num`] FLOAT_T_NEG) THEN
 			     REAL_ARITH_TAC) in

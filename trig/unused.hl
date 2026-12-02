@@ -28,7 +28,7 @@ let float_interval_halfatn4 pp x_th =
 
 let reduce_float_lemma = (th_rule o NUMERALS_TO_NUM o prove)
   (`k <= e /\ e - k = m /\ num_exp 1 k = t /\ t = r
-       ==> float_num s n m = float_num s n e / &r`,
+       ==> FL s n m = FL s n e / &r`,
    REPEAT STRIP_TAC THEN REWRITE_TAC[float; real_div] THEN
      ONCE_REWRITE_TAC[REAL_ARITH `(a * b * c) * d = a * (b * d) * c`] THEN
      REPEAT (FIRST [AP_TERM_TAC; AP_THM_TAC]) THEN

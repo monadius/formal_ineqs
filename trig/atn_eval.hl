@@ -48,9 +48,9 @@ let halfatn_pos_hi_th = (th_rule o prove)
      a <= t * t /\
      b <= &1 + a /\
      c <= sqrt b /\
-     float_num F n1 e1 <= c + &1 /\
+     FL F n1 e1 <= c + &1 /\
      (n1 = 0 <=> F) /\
-     t / (float_num F n1 e1) <= hi
+     t / (FL F n1 e1) <= hi
      ==> IA (halfatn x) (real_zero, hi)`,
    REWRITE_TAC[real_zero; IA] THEN REPEAT STRIP_TAC THENL [
      MATCH_MP_TAC halfatn_pos THEN ASM_REWRITE_TAC[];
@@ -58,8 +58,8 @@ let halfatn_pos_hi_th = (th_rule o prove)
    ] THEN
      MATCH_MP_TAC REAL_LE_TRANS THEN EXISTS_TAC `halfatn t` THEN
      ASM_SIMP_TAC[halfatn_mono] THEN
-     MATCH_MP_TAC REAL_LE_TRANS THEN EXISTS_TAC `t / (float_num F n1 e1)` THEN
-     SUBGOAL_THEN `&0 < float_num F n1 e1` ASSUME_TAC THENL [
+     MATCH_MP_TAC REAL_LE_TRANS THEN EXISTS_TAC `t / (FL F n1 e1)` THEN
+     SUBGOAL_THEN `&0 < FL F n1 e1` ASSUME_TAC THENL [
        ASM_REWRITE_TAC[REAL_LT_LE; FLOAT_EQ_0; EQ_SYM_EQ; FLOAT_F_POS];
        ALL_TAC
      ] THEN
@@ -79,8 +79,8 @@ let halfatn_pos_lo_th = (th_rule o prove)
      &1 + a <= b /\
      sqrt b <= c /\
      c + &1 <= r /\
-     float_num F n e <= t / r
-     ==> IA (float_num F n e) (real_zero, halfatn x)`,
+     FL F n e <= t / r
+     ==> IA (FL F n e) (real_zero, halfatn x)`,
    REWRITE_TAC[real_zero; IA; FLOAT_F_POS] THEN REPEAT STRIP_TAC THEN
      MATCH_MP_TAC REAL_LE_TRANS THEN EXISTS_TAC `halfatn t` THEN
      ASM_SIMP_TAC[halfatn_mono] THEN
@@ -119,14 +119,14 @@ let atn_low0 = (th_rule o PURE_REWRITE_RULE[SYM float0_eq] o prove)
    SIMP_TAC[real_zero; ATN_0; REAL_LE_REFL]);;
 
 let atn_neg_high = (th_rule o prove)
-  (`lo <= atn (float_num F n e) /\ hi = --lo
-       ==> atn (float_num T n e) <= hi`,
+  (`lo <= atn (FL F n e) /\ hi = --lo
+       ==> atn (FL T n e) <= hi`,
    MP_TAC ((GSYM o SPEC `F`) FLOAT_NEG) THEN SIMP_TAC[] THEN DISCH_TAC THEN
      REWRITE_TAC[ATN_NEG] THEN REAL_ARITH_TAC);;
 
 let atn_neg_low = (th_rule o prove)
-  (`atn (float_num F n e) <= hi /\ lo = --hi
-       ==> lo <= atn (float_num T n e)`,
+  (`atn (FL F n e) <= hi /\ lo = --hi
+       ==> lo <= atn (FL T n e)`,
    MP_TAC ((GSYM o SPEC `F`) FLOAT_NEG) THEN SIMP_TAC[] THEN DISCH_TAC THEN
      REWRITE_TAC[ATN_NEG] THEN REAL_ARITH_TAC);;
 
@@ -207,7 +207,7 @@ let atn_low_trivial = (th_rule o PURE_REWRITE_RULE[SYM float0_eq] o prove)
      REWRITE_TAC[halfatn4_pos_eq; ATN_POS_LE]);;
 
 let interval_pos_th = prove
-  (`IA (float_num F n e) (&0, float_num F n e)`,
+  (`IA (FL F n e) (&0, FL F n e)`,
    REWRITE_TAC[IA; FLOAT_F_POS; REAL_LE_REFL]);;
 
 (* ---------------------------------- *)

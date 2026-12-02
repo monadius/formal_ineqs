@@ -97,13 +97,13 @@ let bound_neg_high_trans = prove(`e <= p1 - x * p2 ==>
 (* Argument reduction *)
 
 let exp_neg_low = (th_rule o prove)
-  (`r <= exp (-- float_num F n e) 
-   ==> r <= exp (float_num T n e)`,
+  (`r <= exp (-- FL F n e) 
+   ==> r <= exp (FL T n e)`,
    REWRITE_TAC[FLOAT_NEG]);;
 
 let exp_neg_high = (th_rule o prove)
-  (`exp (-- float_num F n e) <= r 
-   ==> exp (float_num T n e) <= r`,
+  (`exp (-- FL F n e) <= r 
+   ==> exp (FL T n e) <= r`,
    REWRITE_TAC[FLOAT_NEG]);;
 
 let exp_pos_high = (th_rule o prove)

@@ -76,17 +76,17 @@ let eval_mul2 =
 	INST[n_tm, n_var_num] mul2_th;;
 
 let float_pow_pos_suc_hi_th = (th_rule o prove)
-  (`float_num F n e pow j <= t /\ float_num F n e * t <= hi /\  SUC j = i
-     ==> float_num F n e pow i <= hi`,
+  (`FL F n e pow j <= t /\ FL F n e * t <= hi /\  SUC j = i
+     ==> FL F n e pow i <= hi`,
    STRIP_TAC THEN (POP_ASSUM (fun th -> REWRITE_TAC[SYM th])) THEN
      REWRITE_TAC[real_pow] THEN MATCH_MP_TAC REAL_LE_TRANS THEN
-     EXISTS_TAC `float_num F n e * t` THEN ASM_REWRITE_TAC[] THEN
+     EXISTS_TAC `FL F n e * t` THEN ASM_REWRITE_TAC[] THEN
      MATCH_MP_TAC REAL_LE_MUL2 THEN ASM_REWRITE_TAC[FLOAT_F_POS; REAL_LE_REFL] THEN
      MATCH_MP_TAC REAL_POW_LE THEN REWRITE_TAC[FLOAT_F_POS]);;
 
 let float_pow_pos_double_hi_th = (th_rule o prove)
-  (`float_num F n e pow j <= t /\ t * t <= hi /\ 2 * j = i
-       ==> float_num F n e pow i <= hi`,
+  (`FL F n e pow j <= t /\ t * t <= hi /\ 2 * j = i
+       ==> FL F n e pow i <= hi`,
    STRIP_TAC THEN (POP_ASSUM (fun th -> REWRITE_TAC[SYM th])) THEN
      ONCE_REWRITE_TAC[MULT_SYM] THEN REWRITE_TAC[GSYM REAL_POW_POW; REAL_POW_2] THEN
      MATCH_MP_TAC REAL_LE_TRANS THEN EXISTS_TAC `t * t:real` THEN ASM_REWRITE_TAC[] THEN
@@ -106,20 +106,20 @@ let float_pow2_hi = (th_rule o prove)
    REWRITE_TAC[REAL_POW_2]);;
 
 let float_pow_pos_suc_lo_th = (th_rule o prove)
-  (`float_num F n1 e1 <= float_num F n e pow j /\ 
-     lo <= float_num F n e * float_num F n1 e1 /\  SUC j = i
-     ==> lo <= float_num F n e pow i`,
+  (`FL F n1 e1 <= FL F n e pow j /\ 
+     lo <= FL F n e * FL F n1 e1 /\  SUC j = i
+     ==> lo <= FL F n e pow i`,
    STRIP_TAC THEN (POP_ASSUM (fun th -> REWRITE_TAC[SYM th])) THEN
      REWRITE_TAC[real_pow] THEN MATCH_MP_TAC REAL_LE_TRANS THEN
-     EXISTS_TAC `float_num F n e * float_num F n1 e1` THEN ASM_REWRITE_TAC[] THEN
+     EXISTS_TAC `FL F n e * FL F n1 e1` THEN ASM_REWRITE_TAC[] THEN
      MATCH_MP_TAC REAL_LE_MUL2 THEN ASM_REWRITE_TAC[FLOAT_F_POS; REAL_LE_REFL]);;
 
 let float_pow_pos_double_lo_th = (th_rule o prove)
-  (`float_num F n1 e1 <= x pow j /\ lo <= float_num F n1 e1 * float_num F n1 e1 /\ 2 * j = i
+  (`FL F n1 e1 <= x pow j /\ lo <= FL F n1 e1 * FL F n1 e1 /\ 2 * j = i
        ==> lo <= x pow i`,
    STRIP_TAC THEN (POP_ASSUM (fun th -> REWRITE_TAC[SYM th])) THEN
      ONCE_REWRITE_TAC[MULT_SYM] THEN REWRITE_TAC[GSYM REAL_POW_POW] THEN
-     MATCH_MP_TAC REAL_LE_TRANS THEN EXISTS_TAC `float_num F n1 e1 pow 2` THEN
+     MATCH_MP_TAC REAL_LE_TRANS THEN EXISTS_TAC `FL F n1 e1 pow 2` THEN
      ASM_REWRITE_TAC[REAL_POW_2] THEN
      MATCH_MP_TAC REAL_LE_MUL2 THEN ASM_REWRITE_TAC[FLOAT_F_POS; REAL_LE_REFL]);;
 
@@ -136,34 +136,34 @@ let float_pow2_lo = (th_rule o prove)
    REWRITE_TAC[REAL_POW_2]);;
 
 let float_pow_neg_even_hi_th = (th_rule o prove)
-  (`(EVEN i <=> T) /\ float_num F n e pow i <= hi
-     ==> float_num T n e pow i <= hi`,
+  (`(EVEN i <=> T) /\ FL F n e pow i <= hi
+     ==> FL T n e pow i <= hi`,
    STRIP_TAC THEN
-     SUBGOAL_THEN `float_num T n e pow i = float_num F n e pow i` ASSUME_TAC THENL [
+     SUBGOAL_THEN `FL T n e pow i = FL F n e pow i` ASSUME_TAC THENL [
        ASM_REWRITE_TAC[REAL_POW_EQ_EQ; FLOAT_ABS];
        ALL_TAC
      ] THEN
      ASM_REWRITE_TAC[]);;
 
 let float_pow_neg_even_lo_th = (th_rule o prove)
-  (`(EVEN i <=> T) /\ lo <= float_num F n e pow i
-     ==> lo <= float_num T n e pow i`,
+  (`(EVEN i <=> T) /\ lo <= FL F n e pow i
+     ==> lo <= FL T n e pow i`,
    STRIP_TAC THEN
-     SUBGOAL_THEN `float_num T n e pow i = float_num F n e pow i` ASSUME_TAC THENL [
+     SUBGOAL_THEN `FL T n e pow i = FL F n e pow i` ASSUME_TAC THENL [
        ASM_REWRITE_TAC[REAL_POW_EQ_EQ; FLOAT_ABS];
        ALL_TAC
      ] THEN
      ASM_REWRITE_TAC[]);;
 
 let float_pow_neg_odd_hi_th = (th_rule o prove)
-  (`(EVEN i <=> F) /\ float_num F n1 e1 <= float_num F n e pow i
-     ==> float_num T n e pow i <= float_num T n1 e1`,
+  (`(EVEN i <=> F) /\ FL F n1 e1 <= FL F n e pow i
+     ==> FL T n e pow i <= FL T n1 e1`,
    MP_TAC ((GSYM o SPEC `F`) FLOAT_NEG) THEN SIMP_TAC[] THEN REPEAT STRIP_TAC THEN
      ASM_REWRITE_TAC[REAL_POW_NEG; REAL_LE_NEG2]);;
 
 let float_pow_neg_odd_lo_th = (th_rule o prove)
-  (`(EVEN i <=> F) /\ float_num F n e pow i <= float_num F n1 e1
-     ==> float_num T n1 e1 <= float_num T n e pow i`,
+  (`(EVEN i <=> F) /\ FL F n e pow i <= FL F n1 e1
+     ==> FL T n1 e1 <= FL T n e pow i`,
    MP_TAC ((GSYM o SPEC `F`) FLOAT_NEG) THEN SIMP_TAC[] THEN REPEAT STRIP_TAC THEN
      ASM_REWRITE_TAC[REAL_POW_NEG; REAL_LE_NEG2]);;
 
@@ -354,7 +354,7 @@ let float_interval_pow1 = (th_rule o prove)
    REWRITE_TAC[REAL_POW_1; IA]);;
 
 let float_interval_pow_ft = (th_rule o PURE_REWRITE_RULE[float_eq 0] o prove)
-  (`(n = 0 <=> F) /\ IA x (float_num F n1 e1, float_num T n2 e2)
+  (`(n = 0 <=> F) /\ IA x (FL F n1 e1, FL T n2 e2)
      ==> IA (x pow n) (&0, &0)`,
    STRIP_TAC THEN
      POP_ASSUM (ASSUME_TAC o MATCH_MP FLOAT_INTERVAL_FT_IMP_0) THEN
@@ -377,29 +377,29 @@ let float_interval_pow_odd = (th_rule o prove)
      ]);;
 
 let float_interval_pow_ff = (th_rule o prove)
-  (`IA x (float_num F n1 e1, float_num F n2 e2) /\
-     float_num F n2 e2 pow n <= hi /\
-     lo <= float_num F n1 e1 pow n
+  (`IA x (FL F n1 e1, FL F n2 e2) /\
+     FL F n2 e2 pow n <= hi /\
+     lo <= FL F n1 e1 pow n
      ==> IA (x pow n) (lo, hi)`,
    REWRITE_TAC[IA] THEN STRIP_TAC THEN
      CONJ_TAC THENL [
        MATCH_MP_TAC REAL_LE_TRANS THEN
-	 EXISTS_TAC `float_num F n1 e1 pow n` THEN ASM_REWRITE_TAC[] THEN
+	 EXISTS_TAC `FL F n1 e1 pow n` THEN ASM_REWRITE_TAC[] THEN
 	 MATCH_MP_TAC REAL_POW_LE2 THEN
 	 ASM_REWRITE_TAC[FLOAT_F_POS];
        MATCH_MP_TAC REAL_LE_TRANS THEN
-	 EXISTS_TAC `float_num F n2 e2 pow n` THEN ASM_REWRITE_TAC[] THEN
+	 EXISTS_TAC `FL F n2 e2 pow n` THEN ASM_REWRITE_TAC[] THEN
 	 MATCH_MP_TAC REAL_POW_LE2 THEN ASM_REWRITE_TAC[] THEN
 	 MATCH_MP_TAC REAL_LE_TRANS THEN
-	 EXISTS_TAC `float_num F n1 e1` THEN
+	 EXISTS_TAC `FL F n1 e1` THEN
 	 ASM_REWRITE_TAC[FLOAT_F_POS]
      ]);;
 
 let float_interval_pow_even_tt = (th_rule o prove)
-  (`IA x (float_num T n1 e1, float_num T n2 e2) /\
+  (`IA x (FL T n1 e1, FL T n2 e2) /\
      (EVEN n <=> T) /\
-     float_num F n1 e1 pow n <= hi /\
-     lo <= float_num F n2 e2 pow n
+     FL F n1 e1 pow n <= hi /\
+     lo <= FL F n2 e2 pow n
      ==> IA (x pow n) (lo, hi)`,
    MP_TAC ((GSYM o SPEC `F`) FLOAT_NEG) THEN SIMP_TAC[] THEN DISCH_TAC THEN
      REWRITE_TAC[IA] THEN STRIP_TAC THEN
@@ -409,23 +409,23 @@ let float_interval_pow_even_tt = (th_rule o prove)
      ] THEN
      CONJ_TAC THENL [
        MATCH_MP_TAC REAL_LE_TRANS THEN
-	 EXISTS_TAC `float_num F n2 e2 pow n` THEN ASM_REWRITE_TAC[] THEN
+	 EXISTS_TAC `FL F n2 e2 pow n` THEN ASM_REWRITE_TAC[] THEN
 	 MATCH_MP_TAC REAL_POW_LE2 THEN
 	 ASM_REWRITE_TAC[FLOAT_F_POS; REAL_ARITH `a <= --b <=> b <= --a`];
        MATCH_MP_TAC REAL_LE_TRANS THEN
-	 EXISTS_TAC `float_num F n1 e1 pow n` THEN ASM_REWRITE_TAC[] THEN
+	 EXISTS_TAC `FL F n1 e1 pow n` THEN ASM_REWRITE_TAC[] THEN
 	 MATCH_MP_TAC REAL_POW_LE2 THEN
 	 ONCE_REWRITE_TAC[REAL_ARITH `--x <= a <=> --a <= x`] THEN
 	 ASM_REWRITE_TAC[] THEN
 	 MATCH_MP_TAC REAL_LE_TRANS THEN
-	 EXISTS_TAC `float_num F n2 e2` THEN
+	 EXISTS_TAC `FL F n2 e2` THEN
 	 ASM_REWRITE_TAC[FLOAT_F_POS; REAL_ARITH `a <= --b <=> b <= --a`]
      ]);;
 
 let float_interval_pow_even_tf = (th_rule o PURE_REWRITE_RULE[float_eq 0] o prove)
-  (`IA x (float_num T n1 e1, float_num F n2 e2) /\
+  (`IA x (FL T n1 e1, FL F n2 e2) /\
      (EVEN n <=> T) /\
-     max (float_num F n1 e1) (float_num F n2 e2) = t /\
+     max (FL F n1 e1) (FL F n2 e2) = t /\
       t pow n <= hi
       ==> IA (x pow n) (&0, hi)`,
    MP_TAC ((GSYM o SPEC `F`) FLOAT_NEG) THEN SIMP_TAC[] THEN DISCH_TAC THEN

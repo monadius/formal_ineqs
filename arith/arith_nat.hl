@@ -27,82 +27,229 @@ let NUM_TO_NUMERAL_CONV = Arith_num.NUM_TO_NUMERAL_CONV;;
 (* dest *)
 let raw_dest_hash = Arith_num.raw_dest_hash;;
 
+(* -------------------------------------------------------------------------- *)
+(* Optional argument recording for raw_ operations                            *)
+(* -------------------------------------------------------------------------- *)
+
+let unary_args_table : (string, term list) Hashtbl.t = Hashtbl.create 16;;
+let binary_args_table : (string, (term * term) list) Hashtbl.t = Hashtbl.create 16;;
+
+let reset_recorded_args () =
+  Hashtbl.clear unary_args_table;
+  Hashtbl.clear binary_args_table;;
+
+let record_unary op arg =
+  let prev = try Hashtbl.find unary_args_table op with Not_found -> [] in
+  Hashtbl.replace unary_args_table op (arg :: prev);;
+
+let record_binary op arg1 arg2 =
+  let prev = try Hashtbl.find binary_args_table op with Not_found -> [] in
+  Hashtbl.replace binary_args_table op ((arg1, arg2) :: prev);;
+
+let dest_bin_args = function
+  | Comb (Comb (_, a), b) -> a, b
+  | tm -> failwith ("dest_bin_args: " ^ string_of_term tm);;
+
+let wrap_unary_op op f =
+  if !record_args then
+    fun tm -> record_unary op (rand tm); f tm
+  else f;;
+
+let wrap_unary_raw op f =
+  if !record_args then
+    fun tm -> record_unary op tm; f tm
+  else f;;
+
+let wrap_binary_op op f =
+  if !record_args then
+    fun tm ->
+      let a, b = dest_bin_args tm in
+      record_binary op a b;
+      f tm
+  else f;;
+
+let wrap_binary2 op f =
+  if !record_args then
+    fun a b -> record_binary op a b; f a b
+  else f;;
+
 (* SUC *)
-let raw_suc_conv_hash = 
-  if !cached then Arith_cache.raw_suc_conv_hash else Arith_num.raw_suc_conv_hash;;
+let raw_suc_conv_hash =
+  wrap_unary_op "SUC"
+    (if !cached then Arith_cache.raw_suc_conv_hash else Arith_num.raw_suc_conv_hash);;
 
 let NUM_SUC_HASH_CONV = Arith_num.NUM_SUC_HASH_CONV;;
 
 (* x = 0 *)
-let raw_eq0_hash_conv = 
-  if !cached then Arith_cache.raw_eq0_hash_conv else Arith_num.raw_eq0_hash_conv;;
+let raw_eq0_hash_conv =
+  wrap_unary_raw "=0"
+    (if !cached then Arith_cache.raw_eq0_hash_conv else Arith_num.raw_eq0_hash_conv);;
 
 let NUM_EQ0_HASH_CONV = Arith_num.NUM_EQ0_HASH_CONV;;
 
 (* PRE *)
-let raw_pre_hash_conv = 
-  if !cached then Arith_cache.raw_pre_hash_conv else Arith_num.raw_pre_hash_conv;;
+let raw_pre_hash_conv =
+  wrap_unary_op "PRE"
+    (if !cached then Arith_cache.raw_pre_hash_conv else Arith_num.raw_pre_hash_conv);;
 
 let NUM_PRE_HASH_CONV = Arith_num.NUM_PRE_HASH_CONV;;
 
 (* x > 0 *)
-let raw_gt0_hash_conv = 
-  if !cached then Arith_cache.raw_gt0_hash_conv else Arith_num.raw_gt0_hash_conv;;
+let raw_gt0_hash_conv =
+  wrap_unary_raw ">0"
+    (if !cached then Arith_cache.raw_gt0_hash_conv else Arith_num.raw_gt0_hash_conv);;
 
 let NUM_GT0_HASH_CONV = Arith_num.NUM_GT0_HASH_CONV;;
 
 (* x = y *)
-let raw_eq_hash_conv = Arith_num.raw_eq_hash_conv;;
+let raw_eq_hash_conv =
+  wrap_binary_op "=" Arith_num.raw_eq_hash_conv;;
 let NUM_EQ_HASH_CONV = Arith_num.NUM_EQ_HASH_CONV;;
 
 (* x < y, x <= y *)
-let raw_lt_hash_conv = 
-  if !cached then Arith_cache.raw_lt_hash_conv else Arith_num.raw_lt_hash_conv;;
+let raw_lt_hash_conv =
+  wrap_binary_op "<"
+    (if !cached then Arith_cache.raw_lt_hash_conv else Arith_num.raw_lt_hash_conv);;
 
-let raw_le_hash_conv = 
-  if !cached then Arith_cache.raw_le_hash_conv else Arith_num.raw_le_hash_conv;;
+let raw_le_hash_conv =
+  wrap_binary_op "<="
+    (if !cached then Arith_cache.raw_le_hash_conv else Arith_num.raw_le_hash_conv);;
 
 let NUM_LT_HASH_CONV = Arith_num.NUM_LT_HASH_CONV;;
 
 let NUM_LE_HASH_CONV = Arith_num.NUM_LE_HASH_CONV;;
 
 (* x + y *)
-let raw_add_conv_hash = 
-  if !cached then Arith_cache.raw_add_conv_hash else Arith_num.raw_add_conv_hash;;
+let raw_add_conv_hash =
+  wrap_binary_op "+"
+    (if !cached then Arith_cache.raw_add_conv_hash else Arith_num.raw_add_conv_hash);;
 
 let NUM_ADD_HASH_CONV = Arith_num.NUM_ADD_HASH_CONV;;
 
 (* x - y *)
-let raw_sub_hash_conv = 
-  if !cached then Arith_cache.raw_sub_hash_conv else Arith_num.raw_sub_hash_conv;;
+let raw_sub_hash_conv =
+  wrap_binary_op "-"
+    (if !cached then Arith_cache.raw_sub_hash_conv else Arith_num.raw_sub_hash_conv);;
 
-let raw_sub_and_le_hash_conv = 
-  if !cached then Arith_cache.raw_sub_and_le_hash_conv else Arith_num.raw_sub_and_le_hash_conv;;
+let raw_sub_and_le_hash_conv =
+  wrap_binary2 "-<="
+    (if !cached then Arith_cache.raw_sub_and_le_hash_conv else Arith_num.raw_sub_and_le_hash_conv);;
 
 let NUM_SUB_HASH_CONV = Arith_num.NUM_SUB_HASH_CONV;;
 
 (* x * y *)
-let raw_mul_conv_hash = 
-  if !cached then Arith_cache.raw_mul_conv_hash else Arith_num.raw_mul_conv_hash;;
+let raw_mul_conv_hash =
+  wrap_binary_op "*"
+    (if !cached then Arith_cache.raw_mul_conv_hash else Arith_num.raw_mul_conv_hash);;
 
 let NUM_MULT_HASH_CONV = Arith_num.NUM_MULT_HASH_CONV;;
 
 (* x / y *)
-let raw_div_hash_conv = 
-  if !cached then Arith_cache.raw_div_hash_conv else Arith_num.raw_div_hash_conv;;
+let raw_div_hash_conv =
+  wrap_binary_op "DIV"
+    (if !cached then Arith_cache.raw_div_hash_conv else Arith_num.raw_div_hash_conv);;
 
 let NUM_DIV_HASH_CONV = Arith_num.NUM_DIV_HASH_CONV;;
 
 (* EVEN, ODD *)
-let raw_even_hash_conv = 
-  if !cached then Arith_cache.raw_even_hash_conv else Arith_num.raw_even_hash_conv;;
+let raw_even_hash_conv =
+  wrap_unary_op "EVEN"
+    (if !cached then Arith_cache.raw_even_hash_conv else Arith_num.raw_even_hash_conv);;
 
-let raw_odd_hash_conv = 
-  if !cached then Arith_cache.raw_odd_hash_conv else Arith_num.raw_odd_hash_conv;;
+let raw_odd_hash_conv =
+  wrap_unary_op "ODD"
+    (if !cached then Arith_cache.raw_odd_hash_conv else Arith_num.raw_odd_hash_conv);;
 
 let NUM_EVEN_HASH_CONV = Arith_num.NUM_EVEN_HASH_CONV;;
 
 let NUM_ODD_HASH_CONV = Arith_num.NUM_ODD_HASH_CONV;;
+
+(* -------------------------------------------------------------------------- *)
+(* Analysis & export helpers for recorded arguments                           *)
+(* -------------------------------------------------------------------------- *)
+
+(* Returns (op, total, distinct, repeated, distinct_ratio, repeated_ratio) list *)
+let recorded_args_stats () =
+  let count_list key_fn xs =
+    let seen = Hashtbl.create 256 in
+    let total = ref 0 in
+    List.iter (fun x ->
+      incr total;
+      let k = key_fn x in
+      if not (Hashtbl.mem seen k) then Hashtbl.add seen k ()
+    ) xs;
+    let tot = !total in
+    let dist = Hashtbl.length seen in
+    let rep = tot - dist in
+    let dist_p = if tot = 0 then 0.0 else float_of_int dist /. float_of_int tot in
+    let rep_p = if tot = 0 then 0.0 else float_of_int rep /. float_of_int tot in
+    (tot, dist, rep, dist_p, rep_p) in
+  let acc = ref [] in
+  Hashtbl.iter (fun op xs ->
+    let tot, dist, rep, dist_p, rep_p = count_list Arith_cache.num_tm_hash xs in
+    acc := (op, tot, dist, rep, dist_p, rep_p) :: !acc
+  ) unary_args_table;
+  Hashtbl.iter (fun op xs ->
+    let tot, dist, rep, dist_p, rep_p =
+      count_list (fun (a, b) -> Arith_cache.tm1_tm2_hash a b) xs in
+    acc := (op, tot, dist, rep, dist_p, rep_p) :: !acc
+  ) binary_args_table;
+  List.sort (fun (op1, _, _, _, _, _) (op2, _, _, _, _, _) -> compare op1 op2) !acc;;
+
+let print_recorded_args_stats () =
+  let stats = recorded_args_stats () in
+  Printf.printf "%-8s | %8s | %8s | %8s | %10s | %10s\n"
+    "Op" "Total" "Distinct" "Repeated" "Distinct %" "Repeated %";
+  Printf.printf "%s\n" (String.make 66 '-');
+  List.iter (fun (op, tot, dist, rep, dist_p, rep_p) ->
+    Printf.printf "%-8s | %8d | %8d | %8d | %9.2f%% | %9.2f%%\n"
+      op tot dist rep (dist_p *. 100.0) (rep_p *. 100.0)
+  ) stats;
+  flush stdout;;
+
+(* Save recorded unary operations and decimal arguments to a text file, one per line *)
+let save_recorded_unary_args filename =
+  let to_dec tm = Num.string_of_num (raw_dest_hash tm) in
+  let oc = open_out filename in
+  try
+    let unary_ops =
+      Hashtbl.fold (fun op xs acc -> (op, xs) :: acc) unary_args_table []
+      |> List.sort (fun (a, _) (b, _) -> compare a b) in
+    List.iter (fun (op, xs) ->
+      List.iter (fun a ->
+        let s = to_dec a in
+        if op = "=0" then Printf.fprintf oc "%s = 0\n" s
+        else if op = ">0" then Printf.fprintf oc "0 < %s\n" s
+        else Printf.fprintf oc "%s %s\n" op s
+      ) (List.rev xs)
+    ) unary_ops;
+    close_out oc
+  with e ->
+    close_out oc;
+    raise e;;
+
+(* Save recorded binary operations and decimal arguments to a text file, one per line *)
+let save_recorded_binary_args filename =
+  let to_dec tm = Num.string_of_num (raw_dest_hash tm) in
+  let oc = open_out filename in
+  try
+    let binary_ops =
+      Hashtbl.fold (fun op xs acc -> (op, xs) :: acc) binary_args_table []
+      |> List.sort (fun (a, _) (b, _) -> compare a b) in
+    List.iter (fun (op, xs) ->
+      List.iter (fun (a, b) ->
+        Printf.fprintf oc "%s %s %s\n" (to_dec a) op (to_dec b)
+      ) (List.rev xs)
+    ) binary_ops;
+    close_out oc
+  with e ->
+    close_out oc;
+    raise e;;
+
+(* Save unary and binary recorded operations to separate text files *)
+let save_recorded_args unary_filename binary_filename =
+  save_recorded_unary_args unary_filename;
+  save_recorded_binary_args binary_filename;;
 
 
 let NUMERALS_TO_NUM = 

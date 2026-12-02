@@ -31,4 +31,7 @@ let float_cached = ref true;;
 (* If true, then all floating point operations are logged *)
 let float_log = ref false;;
 
+(* If true, then arguments of raw natural number operations are recorded *)
+let record_args = ref false;;
+
 end;;
